@@ -6,5 +6,5 @@ export const dynamic = "force-dynamic";
 
 export default async function FinanzasLayout({ children }) {
   const dentro = await haySesion();
-  return <main className="mx-auto max-w-[480px] p-4">{dentro ? children : <Entrar />}</main>;
+  return <main className="mx-auto max-w-5xl p-4">{dentro ? children : <Entrar />}</main>;
 }

@@ -26,7 +26,7 @@ export default function Entrar() {
   }
 
   return (
-    <form onSubmit={enviar} className="mt-10 flex flex-col gap-3 rounded-lg border border-black/20 bg-white p-5">
+    <form onSubmit={enviar} className="mx-auto mt-10 flex max-w-sm flex-col gap-3 rounded-lg border border-black/20 bg-white p-5">
       <h1 className="text-2xl font-bold">Finanzas</h1>
       <input
         type="password" value={clave} onChange={(e) => setClave(e.target.value)}
