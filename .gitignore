@@ -47,3 +47,6 @@ Movimientos*.pdf
 
 # finanzas: el perfil del dueño es local y nunca se commitea
 docs/finanzas/*.local.md
+
+# finanzas: los perfiles reales (con datos personales) nunca se commitean
+*.local.json
