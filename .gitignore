@@ -39,3 +39,11 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# finanzas: los extractos y documentos reales nunca se commitean
+Extracto_*.pdf
+Movimientos*.pdf
+*global*unlocked*.pdf
+
+# finanzas: el perfil del dueño es local y nunca se commitea
+docs/finanzas/*.local.md
