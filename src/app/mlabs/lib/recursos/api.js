@@ -32,6 +32,8 @@ export function reglaConLink(disparadores, g, regla = {}, nuevoId) {
     pedir_seguir: regla.pedir_seguir ?? previa?.pedir_seguir ?? false,
     activa: regla.activa ?? previa?.activa ?? true,
   };
+  // Las variaciones de la regla previa se conservan mientras no se cambie la respuesta principal.
+  if (!regla.respuesta_publica && previa?.variaciones?.length) d.variaciones = previa.variaciones;
   const lista = [...disparadores];
   if (i >= 0) lista[i] = d;
   else lista.push(d);

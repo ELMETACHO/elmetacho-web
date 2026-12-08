@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buscarDisparador, esRespuestaPropia, guardarDisparadores, leerDisparadores, validarDisparadores } from "./palabras.js";
+import { buscarDisparador, esRespuestaPropia, guardarDisparadores, leerDisparadores, respuestasPublicas, validarDisparadores } from "./palabras.js";
 import { redisMemoria } from "./redis-memoria.js";
 
 const d = (palabra, extra = {}) => ({ id: palabra, palabra, respuesta_publica: "¡Enviado! Revisa tu DM 📩", mensaje_dm: "Aquí está", link: "https://mlabs.elmetacho.com/recursos/x", pedir_seguir: false, activa: true, ...extra });
@@ -50,4 +50,21 @@ test("guardar y leer por cuenta", async () => {
   await guardarDisparadores(r, "222", [d("curso")]);
   assert.equal((await leerDisparadores(r, "222"))[0].palabra, "curso");
   assert.deepEqual(await leerDisparadores(r, "111"), []);
+});
+
+test("variaciones: hasta 2 extra, sin vacías ni repetidas; sin variaciones no se guarda el campo", () => {
+  const base = { palabra: "precio", respuesta_publica: "Te escribí 📩", mensaje_dm: "Hola", link: "https://a.co" };
+  const v = validarDisparadores([{ ...base, variaciones: ["  Revisa tu DM ✨ ", "", "te escribí 📩", "Mira tus mensajes", "Una cuarta"] }], () => "x");
+  assert.deepEqual(v.errores, []);
+  assert.deepEqual(v.disparadores[0].variaciones, ["Revisa tu DM ✨", "Mira tus mensajes"]);
+  assert.deepEqual(respuestasPublicas(v.disparadores[0]), ["Te escribí 📩", "Revisa tu DM ✨", "Mira tus mensajes"]);
+  const sin = validarDisparadores([{ ...base, variaciones: "no es lista" }], () => "x");
+  assert.equal("variaciones" in sin.disparadores[0], false);
+  assert.deepEqual(respuestasPublicas(sin.disparadores[0]), ["Te escribí 📩"]);
+});
+
+test("respuesta propia: también reconoce cualquier variación", () => {
+  const lista = [d("curso", { respuesta_publica: "Te envié el curso 📩", variaciones: ["Ya te llegó el curso ✨"] })];
+  assert.equal(esRespuestaPropia("ya te llego el curso ✨", lista), true);
+  assert.equal(esRespuestaPropia("te envie el curso 📩", lista), true);
 });

@@ -11,10 +11,27 @@ export function buscarDisparador(texto, disparadores) {
   return disparadores.find((d) => { const p = tokens(d.palabra); return d.activa && p && t.includes(` ${p} `); }) ?? null;
 }
 
+// Respuestas públicas posibles: la principal y hasta 2 variaciones; en cada comentario se elige una al azar.
+export const MAX_VARIACIONES = 2;
+export const respuestasPublicas = (d) => [d.respuesta_publica, ...(Array.isArray(d.variaciones) ? d.variaciones : [])].filter(Boolean);
+
 // La respuesta pública de la cuenta vuelve como comentario nuevo: si es idéntica a una configurada, no se responde.
 export function esRespuestaPropia(texto, disparadores) {
   const t = normal(texto).trim();
-  return disparadores.some((d) => normal(d.respuesta_publica).trim() === t);
+  return disparadores.some((d) => respuestasPublicas(d).some((r) => normal(r).trim() === t));
+}
+
+// Sin vacías, sin repetidas (ni con la principal) y como máximo MAX_VARIACIONES.
+function limpiarVariaciones(v, principal) {
+  if (!Array.isArray(v)) return [];
+  const vistas = new Set([normal(principal).trim()]), fuera = [];
+  for (const x of v) {
+    const t = texto(x, 300);
+    if (!t || vistas.has(normal(t).trim())) continue;
+    vistas.add(normal(t).trim());
+    fuera.push(t);
+  }
+  return fuera.slice(0, MAX_VARIACIONES);
 }
 
 const texto = (v, max) => (typeof v === "string" ? v.trim().slice(0, max) : "");
@@ -33,6 +50,8 @@ export function validarDisparadores(lista, nuevoId) {
       pedir_seguir: Boolean(x?.pedir_seguir),
       activa: x?.activa !== false,
     };
+    const variaciones = limpiarVariaciones(x?.variaciones, d.respuesta_publica);
+    if (variaciones.length) d.variaciones = variaciones;
     if (!tokens(d.palabra)) errores.push(`${n}: falta la palabra clave.`);
     else if (vistas.has(tokens(d.palabra))) errores.push(`${n}: palabra repetida («${d.palabra}»).`);
     vistas.add(tokens(d.palabra));

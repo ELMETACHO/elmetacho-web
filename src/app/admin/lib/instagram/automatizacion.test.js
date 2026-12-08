@@ -131,3 +131,16 @@ test("si el DM falla no se anota; si anotar falla, el envío sigue contando como
   b.deps.r.set = async (k, ...x) => { if (k.endsWith(":ultimo_dm")) throw new Error("redis caído"); return setReal(k, ...x); };
   assert.equal(await atenderComentario(b.deps, com("curso")), "enviado");
 });
+
+test("variaciones: la respuesta pública se elige al azar entre la principal y las variaciones", async () => {
+  const conVar = { ...curso, variaciones: ["Revisa tu DM ✨", "Mira tus mensajes 👀"] };
+  const vistas = [];
+  for (const [i, azar] of [0, 0.4, 0.99].entries()) {
+    const { deps, llamadas } = montar();
+    deps.disparadores = [conVar];
+    deps.azar = () => azar;
+    await atenderComentario(deps, com("curso", { id: `c${i}` }));
+    vistas.push(llamadas[0][2]);
+  }
+  assert.deepEqual(vistas, ["¡Enviado! Revisa tu DM 📩", "Revisa tu DM ✨", "Mira tus mensajes 👀"]);
+});

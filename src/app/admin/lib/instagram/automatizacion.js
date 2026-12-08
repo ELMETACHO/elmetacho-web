@@ -4,7 +4,7 @@
 import { clave } from "./claves.js";
 import { pausaVigente } from "./estado.js";
 import { tokenInvalido } from "./graph.js";
-import { buscarDisparador, esRespuestaPropia } from "./palabras.js";
+import { buscarDisparador, esRespuestaPropia, respuestasPublicas } from "./palabras.js";
 
 export const BOTON = "Ya te sigo";
 export const PAYLOAD = "YA_TE_SIGO";
@@ -28,7 +28,7 @@ export async function leerUltimoDm(r, cuenta) {
   try { return JSON.parse(v); } catch { return null; }
 }
 
-export async function atenderComentario({ r, graph, disparadores, fallo, token, ahora = Date.now }, a) {
+export async function atenderComentario({ r, graph, disparadores, fallo, token, ahora = Date.now, azar = Math.random }, a) {
   if (!a.id || !a.usuario || a.usuario === a.cuenta) return "propio";
   if (await pausaVigente(r, a.cuenta, token)) return "pausa";
   const d = buscarDisparador(a.texto, disparadores);
@@ -37,7 +37,8 @@ export async function atenderComentario({ r, graph, disparadores, fallo, token, 
   if (!nuevo) return "repetido";
   if (!a.respuestaA) {   // Meta solo deja responder en público comentarios de primer nivel; al resto solo va el DM
     try {
-      await graph.responderComentario(a.id, d.respuesta_publica);
+      const opciones = respuestasPublicas(d);   // variaciones al azar: así no se repite siempre el mismo texto
+      await graph.responderComentario(a.id, opciones[Math.min(opciones.length - 1, Math.floor(azar() * opciones.length))]);
     } catch (e) {
       await fallo(e);
     }
