@@ -90,8 +90,8 @@ textarea.pk-input { resize: vertical; min-height: 96px; }
 .pk-vista { display: none; }
 .pk-tarjeta.pk-activa { outline: 3px solid var(--pk-amarillo); outline-offset: 4px; }
 .pk-vista-rotulo { font-weight: 800; margin: 0 0 10px; text-align: center; }
-.pk-ver-vista { position: fixed; right: 16px; bottom: 90px; z-index: 40; border: 0; border-radius: 999px; padding: 14px 18px; background: var(--pk-tinta); color: #fff;
-  font: inherit; font-weight: 800; font-size: 15px; box-shadow: 0 10px 30px rgba(0,0,0,.3); cursor: pointer; }
+/* En celular el botón va en la fila de acciones (antes flotaba y tapaba «Guardar»). */
+.pk-ver-vista { white-space: nowrap; }
 .pk-vista-movil { position: fixed; inset: 0; z-index: 70; background: rgba(11,11,11,.75); display: grid; place-items: center; padding: 16px; overflow-y: auto; }
 .pk-vista-movil > div { display: grid; gap: 12px; justify-items: center; width: min(360px, 100%); }
 .pk-vista-movil .pk-vista-rotulo { color: #fff; }
@@ -135,7 +135,7 @@ select.pk-input { appearance: auto; }
 .vp-escribe small { color: #8e8e8e; font-size: 11.5px; font-weight: 700; }
 @keyframes vp-punto { 0%, 60%, 100% { opacity: .35; transform: none; } 30% { opacity: 1; transform: translateY(-3px); } }
 
-/* automatización por pasos (estilo ManyChat) */
+/* automatización por pasos */
 .pk-paso { display: grid; gap: 12px; padding: 14px 0 4px; border-top: 1px solid var(--pk-linea); }
 .pk-paso:first-of-type { border-top: 0; }
 .pk-paso-cabeza { display: flex; align-items: center; gap: 10px; }

@@ -110,7 +110,7 @@
 }
 @media (prefers-reduced-motion: reduce) { .d-tarjeta { animation: none; } }
 
-/* ===== Portada simple (estructura tipo ManyChat, 8-dic). Prefijo d2-. ===== */
+/* ===== Portada simple (8-dic). Prefijo d2-. ===== */
 .d2 .d-h1 { font-size: clamp(40px, 7vw, 84px); line-height: .98; margin: 0 0 18px; }
 .d2-heroe { position: relative; min-height: min(86svh, 760px); display: flex; align-items: center; background-size: cover; background-position: 70% 25%; color: #fff; overflow: hidden; }
 .d2-heroe::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(11,11,11,.92) 0%, rgba(11,11,11,.7) 45%, rgba(11,11,11,.15) 100%); }

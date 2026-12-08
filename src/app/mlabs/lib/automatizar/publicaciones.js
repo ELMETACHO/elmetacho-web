@@ -1,4 +1,4 @@
-// publicaciones.js — últimas publicaciones de la marca para elegir «una publicación específica» (como ManyChat).
+// publicaciones.js — últimas publicaciones de la marca para elegir «una publicación específica».
 // GET /<IG_ID>/media en graph.instagram.com con instagram_business_basic (doc de Meta, 7 dic 2026). caption no está
 // disponible con Instagram Login, así que se muestra la miniatura y la fecha. media_url puede faltar: se usa
 // thumbnail_url o, si no hay, el permalink.

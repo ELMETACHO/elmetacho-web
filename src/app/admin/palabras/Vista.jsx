@@ -1,5 +1,5 @@
 "use client";
-// Vista.jsx — «Así quedará»: un teléfono que muestra en tiempo real lo que vivirá quien comenta (como ManyChat).
+// Vista.jsx — «Así quedará»: un teléfono que muestra en tiempo real lo que vivirá quien comenta.
 // Arriba el comentario con tu respuesta pública; abajo la conversación del DM con botones, archivo y menú.
 // Es una simulación visual: Instagram puede mostrar los botones con otro estilo.
 import { SEGUIR_DEF, BOTON_ENTREGA, hayEntrega } from "../lib/instagram/entrega.js";

@@ -20,7 +20,7 @@ function Contador({ n, max, titulo }) {
 const ERROR_CARGA = "No se pudo cargar (¿venció la sesión o falló el servidor?)";
 const ERROR_GUARDAR = "No se pudo guardar (¿venció la sesión o falló el servidor?)";
 
-// Sección numerada de la automatización (como los pasos de ManyChat); con interruptor si es opcional.
+// Sección numerada de la automatización; con interruptor si es opcional.
 function Paso({ n, titulo, interruptor, children }) {
   return (
     <div className="pk-paso">
@@ -175,6 +175,7 @@ export default function Palabras({ publicaciones = null, usuario = "metacholabs"
       <div className="pk-acciones">
         <button type="button" className="pk-btn pk-btn-borde" onClick={() => { setMsg(""); setActivo(lista.length); setLista([...lista, vacio()]); }}>+ Automatización</button>
         <button type="button" className="pk-btn pk-btn-rojo" disabled={guardando} onClick={guardar}>{guardando ? "Guardando…" : "Guardar"}</button>
+        {lista.length > 0 && <button type="button" className="pk-btn pk-btn-borde pk-ver-vista" onClick={() => setVerVista(true)}>📱 Así quedará</button>}
       </div>
       </div>
       <aside className="pk-vista">
@@ -182,7 +183,6 @@ export default function Palabras({ publicaciones = null, usuario = "metacholabs"
         <Vista d={lista[activo] ?? lista[0]} usuario={usuario} />
       </aside>
       </div>
-      {lista.length > 0 && <button type="button" className="pk-ver-vista" onClick={() => setVerVista(true)}>📱 Así quedará</button>}
       {verVista && (
         <div className="pk-vista-movil" role="dialog" aria-label="Así quedará" onClick={() => setVerVista(false)}>
           <div onClick={(ev) => ev.stopPropagation()}>

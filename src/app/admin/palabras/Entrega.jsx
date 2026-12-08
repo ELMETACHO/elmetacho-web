@@ -58,7 +58,7 @@ export function Archivo({ valor, onCambio, carpeta, subida }) {
 
 const APERTURA_DEF = "¡Gracias por comentar! 🙌 ¿Te lo envío por aquí?";
 
-// parte="apertura": el «Mensaje de apertura» con botón (como el Opening DM de ManyChat) y la pausa.
+// parte="apertura": el «Mensaje de apertura» con botón y la pausa.
 // parte="contenido": imagen o video y menú de opciones, que llegan al tocar el botón.
 export default function Entrega({ d, cambiar, carpeta, subida, parte = "apertura" }) {
   const e = d.entrega;
@@ -99,7 +99,7 @@ export default function Entrega({ d, cambiar, carpeta, subida, parte = "apertura
     return (
       <div className="pk-bloque pk-bloque-off">
         <label className="pk-check"><input type="checkbox" checked={false} onChange={() => { poner({ boton: BOTON_ENTREGA, apertura: APERTURA_DEF, opciones: [] }); if (d.pausa === undefined) cambiar("pausa", 3); }} /> Mensaje de apertura con botón</label>
-        <p className="pk-ayuda">Como en ManyChat: primero le llega un mensaje con un botón; al tocarlo recibe el DM con el link y, si quieres, una imagen, un video o un menú.</p>
+        <p className="pk-ayuda">Primero le llega un mensaje con un botón; al tocarlo recibe el DM con el link y, si quieres, una imagen, un video o un menú.</p>
       </div>
     );
   }

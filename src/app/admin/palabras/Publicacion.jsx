@@ -1,7 +1,7 @@
 "use client";
-// Publicacion.jsx — paso 1 «Cuando alguien comenta en»: cualquier publicación o una específica (como ManyChat).
+// Publicacion.jsx — paso 1 «Cuando alguien comenta en»: cualquier publicación o una específica.
 // Las miniaturas vienen de /api/mlabs/publicaciones (últimas 24). «La próxima publicación» queda para después:
-// las guías de ManyChat avisan que se pega a la equivocada si hay posts programados.
+// se puede pegar a la equivocada si hay posts programados.
 import { useEffect, useState } from "react";
 
 const fecha = (iso) => (iso ? new Date(iso).toLocaleDateString("es-CO", { day: "numeric", month: "short" }) : "");
