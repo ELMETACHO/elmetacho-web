@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 // Link de descarga firmado que vence en ENTREGA_DIAS (fuera del render: usa la hora actual).
 const linkDescarga = (id) => `/descargar/${tokenEntrega(id, Date.now() + ENTREGA_DIAS * 86400e3, process.env.MLABS_ENTREGA_SECRETO)}`;
-export const metadata = { title: { absolute: "Tu compra · MLABS" }, robots: { index: false } };
+export const metadata = { title: { absolute: "Tu compra · El Metacho" }, robots: { index: false } };
 
 // Resultado de la compra: Bold redirige aquí con ?pedido=. Se confirma con Bold desde el servidor (no se confía en el
 // navegador) y, si está pagado, se muestra el link de descarga firmado (vale 7 días).

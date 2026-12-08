@@ -1,7 +1,7 @@
 import { MlabsHeader, MlabsFooter } from "../../MlabsMarco";
 import Resultado from "./Resultado";
 
-export const metadata = { title: { absolute: "Resultado del pago · MLABS" }, robots: { index: false } };
+export const metadata = { title: { absolute: "Resultado del pago · El Metacho" }, robots: { index: false } };
 
 export default function ResultadoPago() {
   return (

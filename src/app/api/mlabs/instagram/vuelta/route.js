@@ -5,10 +5,11 @@ import { conRedis } from "../../../../admin/lib/instagram/conexion.js";
 import { leerCookie } from "../../../../admin/lib/sesion.js";
 import { atenderVuelta, avisarFalloInterno } from "../../../../mlabs/lib/automatizar/vuelta.js";
 import { ig } from "../../../../mlabs/lib/automatizar/deps.js";
+import { DMATICO_APP } from "../../../../mlabs/lib/sitios.js";
 import { COOKIE_STATE, cookieMarca, cookieStateBorrada, firmarMarca } from "../../../../mlabs/lib/automatizar/sesion.js";
 
 export const runtime = "nodejs";
-const SITIO = "https://mlabs.elmetacho.com";
+const SITIO = DMATICO_APP;
 
 export async function GET(req) {
   const h = new Headers();

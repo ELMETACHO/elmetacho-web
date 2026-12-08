@@ -1,4 +1,4 @@
-// GET /descargar/<token> (mlabs.elmetacho.com) — entrega del producto comprado. El token está firmado con
+// GET /descargar/<token> (elmetacho.com) — entrega del producto comprado. El token está firmado con
 // MLABS_ENTREGA_SECRETO y vence a los 7 días; además el pedido tiene que estar pagado en Redis. Redirige a un link
 // de Vercel Blob privado que vale 15 minutos.
 import { productoPorSlug } from "../../contenido/index.js";

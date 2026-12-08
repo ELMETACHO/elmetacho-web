@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { MlabsHeader, MlabsFooter, MLABS_WHATSAPP } from "../MlabsMarco";
 
-// Política de retracto de la tienda de MLABS. Antes de cobrar en real (MLABS_TIENDA=real) Oscar revisa este texto
+// Política de retracto de la tienda de El Metacho. Antes de cobrar en real (MLABS_TIENDA=real) Oscar revisa este texto
 // con el de la Ley 1480 de 2011 (arts. 47 y 51): no se pudo leer la fuente oficial al escribirlo (2026-11-16).
 export const metadata = {
-  title: { absolute: "Retracto y devoluciones · MLABS" },
-  description: "Cómo pedir la devolución de una compra en la tienda de MLABS.",
-  alternates: { canonical: "https://mlabs.elmetacho.com/retracto" },
+  title: { absolute: "Retracto y devoluciones · El Metacho" },
+  description: "Cómo pedir la devolución de una compra en la tienda de El Metacho.",
+  alternates: { canonical: "https://elmetacho.com/retracto" },
 };
 
 export default function Retracto() {
@@ -14,14 +14,14 @@ export default function Retracto() {
     <main>
       <MlabsHeader />
       <article className="m-post m-lectura">
-        <p className="m-migas"><Link href="/">MLABS</Link> / Retracto y devoluciones</p>
+        <p className="m-migas"><Link href="/">El Metacho</Link> / Retracto y devoluciones</p>
         <h1 style={{ marginTop: 0 }}>Retracto y devoluciones</h1>
-        <p className="m-resumen">Si compraste en la tienda de MLABS y te arrepentiste, te devolvemos el dinero. Así funciona.</p>
+        <p className="m-resumen">Si compraste en la tienda de El Metacho y te arrepentiste, te devolvemos el dinero. Así funciona.</p>
         <div className="m-cuerpo">
           <section>
             <h2>Tu derecho de retracto</h2>
             <p>
-              Las compras en mlabs.elmetacho.com son ventas a distancia. Según el Estatuto del Consumidor (Ley 1480 de 2011), puedes
+              Las compras en elmetacho.com son ventas a distancia. Según el Estatuto del Consumidor (Ley 1480 de 2011), puedes
               retractarte dentro de los <strong>cinco (5) días hábiles</strong> siguientes a la compra.
             </p>
           </section>

@@ -10,7 +10,7 @@ export const publicos = [
     slug: "marcas",
     nombre: "Marcas y negocios",
     titulo: "IA para marcas: contenido, reseñas y clientes",
-    intro: "Lo que usamos en MLABS con marcas reales: reseñas, competencia, contenido y atención al cliente con IA.",
+    intro: "Lo que usamos en El Metacho con marcas reales: reseñas, competencia, contenido y atención al cliente con IA.",
   },
   {
     slug: "creadores",
