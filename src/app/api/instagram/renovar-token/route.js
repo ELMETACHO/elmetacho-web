@@ -8,7 +8,7 @@ import { avisar } from "../../../admin/lib/deps.js";
 import { conRedis } from "../../../admin/lib/instagram/conexion.js";
 import { renovarToken } from "../../../admin/lib/instagram/graph.js";
 import { desconectarCuenta } from "../../../mlabs/lib/automatizar/desconexion.js";
-import { ig, mp } from "../../../mlabs/lib/automatizar/deps.js";
+import { archivos, ig, mp } from "../../../mlabs/lib/automatizar/deps.js";
 import { mantenerCuentas } from "../../../mlabs/lib/automatizar/mantenimiento.js";
 
 export const runtime = "nodejs";
@@ -18,7 +18,7 @@ export async function GET(req) {
   if (!s || req.headers.get("authorization") !== `Bearer ${s}`) return new Response("No autorizado", { status: 401 });
   const estado = await conRedis((r) => mantenerCuentas({
     r, env: process.env, ahora: Date.now, renovar: renovarToken, avisar, mp: mp(),
-    desconectar: (cuenta) => desconectarCuenta({ r, env: process.env, ig: ig(), mp: mp(), avisar }, cuenta),
+    desconectar: (cuenta) => desconectarCuenta({ r, env: process.env, ig: ig(), mp: mp(), avisar, archivos: archivos() }, cuenta),
   }));
   return Response.json({ estado });
 }

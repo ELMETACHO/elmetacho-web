@@ -57,7 +57,7 @@ export default function Panel() {
       )}
       {msg !== "Cargando…" && msg && <p className="pk-meta">{msg}</p>}
       <div className="pk-seccion">
-        <Palabras Titulo="h2" api="/api/mlabs/palabras" titulo="Tus palabras clave" volver={null} avisoPausa="" />
+        <Palabras subida="/api/mlabs/archivo" Titulo="h2" api="/api/mlabs/palabras" titulo="Tus palabras clave" volver={null} avisoPausa="" />
       </div>
       <UltimoDm />
       {!e.casa && (

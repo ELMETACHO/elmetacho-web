@@ -29,7 +29,7 @@ export function leerSignedRequest(signed, secreto) {
 
 // { ok:false } si la firma no vale (la ruta responde 400 y no se toca nada). Si vale, siempre ok:true: un id desconocido
 // o de la casa/Cabina no borra nada. Si desconectarCuenta falla (Redis), lanza y la ruta responde 500 para que Meta reintente.
-export async function atenderBorradoMeta({ r, env, ig, mp, avisar }, signed) {
+export async function atenderBorradoMeta({ r, env, ig, mp, avisar, archivos = null }, signed) {
   const p = leerSignedRequest(signed, env.IG_APP_SECRET);
   if (!p) return { ok: false };
   const codigo = randomBytes(8).toString("hex");
@@ -49,7 +49,7 @@ export async function atenderBorradoMeta({ r, env, ig, mp, avisar }, signed) {
     await avisarSeguro(avisar, `⚠️ MLABS: Meta pidió desautorizar/borrar el user_id ${id} y no hay ficha ni índice. No se borró nada; revisa si Meta manda otro id distinto al de /me.`);
     return { ok: true, borrada: false, codigo };
   }
-  await desconectarCuenta({ r, env, ig, mp, avisar }, cuenta);
+  await desconectarCuenta({ r, env, ig, mp, avisar, archivos }, cuenta);
   await r.del(claveAsid(id));   // por si el id era app-scoped
   await r.set(claveBorrado(id), "1", { expiration: { type: "EX", value: 3600 } });
   if (cuenta !== id) await r.set(claveBorrado(cuenta), "1", { expiration: { type: "EX", value: 3600 } });

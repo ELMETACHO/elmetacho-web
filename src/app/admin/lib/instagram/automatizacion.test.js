@@ -144,3 +144,53 @@ test("variaciones: la respuesta pública se elige al azar entre la principal y l
   }
   assert.deepEqual(vistas, ["¡Enviado! Revisa tu DM 📩", "Revisa tu DM ✨", "Mira tus mensajes 👀"]);
 });
+
+const mapas = {
+  id: "d3", palabra: "mapas", respuesta_publica: "Listo 📩", mensaje_dm: "¿Te envío los mapas? 👇", link: "", pedir_seguir: false, activa: true,
+  entrega: { boton: "Sí, envíamelo", archivo: { pathname: "dmatico/222/m.png", tipo: "imagen" }, opciones: [{ titulo: "Precios", mensaje: "Estos son", link: "https://a.co/p" }, { titulo: "Horarios", mensaje: "De 8 a 6" }] },
+};
+const conEntrega = (opts) => { const m = montar(opts); m.deps.disparadores = [mapas, { ...mapas, id: "d4", palabra: "mapa seguir", pedir_seguir: true }]; m.deps.enlace = async (p) => `https://blob/${p}`; return m; };
+
+test("entrega: el primer DM lleva el botón; al tocarlo llegan la imagen y el menú", async () => {
+  const { deps, llamadas, fallos } = conEntrega();
+  assert.equal(await atenderComentario(deps, com("quiero los MAPAS")), "enviado");
+  const priv = llamadas.find((l) => l[0] === "privado")[2];
+  assert.equal(priv.text, "¿Te envío los mapas? 👇");
+  assert.deepEqual(priv.quick_replies.map((q) => [q.title, q.payload]), [["Sí, envíamelo", "ENTREGA"]]);
+  assert.equal(await deps.r.get("ig:222:esperando:u1"), "d3");
+  assert.equal(await atenderMensaje(deps, { tipo: "mensaje", cuenta: "222", usuario: "u1", payload: "ENTREGA" }), "enviado");
+  const env = llamadas.filter((l) => l[0] === "mensaje").map((l) => l[2]);
+  assert.deepEqual(env[0], { attachment: { type: "image", payload: { url: "https://blob/dmatico/222/m.png" } } });
+  assert.deepEqual(env[1].quick_replies.map((q) => q.payload), ["OPCION:d3:0", "OPCION:d3:1"]);
+  assert.equal(await deps.r.get("ig:222:esperando:u1"), null);
+  assert.equal(fallos.length, 0);
+});
+
+test("entrega: al tocar una opción llega su contenido y otra vez el menú, sin necesitar espera", async () => {
+  const { deps, llamadas } = conEntrega();
+  assert.equal(await atenderMensaje(deps, { tipo: "mensaje", cuenta: "222", usuario: "u9", payload: "OPCION:d3:0" }), "opcion");
+  const env = llamadas.map((l) => l[2]);
+  assert.deepEqual(env[0], { text: "Estos son\nhttps://a.co/p" });
+  assert.equal(env[1].quick_replies.length, 2);
+  assert.equal(await atenderMensaje(deps, { tipo: "mensaje", cuenta: "222", usuario: "u9", payload: "OPCION:d3:7" }), "sin espera");
+  assert.equal(await atenderMensaje(deps, { tipo: "mensaje", cuenta: "222", usuario: "u9", payload: "OPCION:zz:0" }), "sin espera");
+  assert.equal(llamadas.length, 2);
+});
+
+test("entrega + pedir seguir: si no sigue, recordatorio; si sigue, llega la entrega", async () => {
+  const { deps, llamadas } = conEntrega({ sigue: false });
+  assert.equal(await atenderComentario(deps, com("mapa seguir")), "enviado");
+  assert.match(llamadas.find((l) => l[0] === "privado")[2].text, /sígueme/);
+  assert.equal(await atenderMensaje(deps, { tipo: "mensaje", cuenta: "222", usuario: "u1", payload: "YA_TE_SIGO" }), "no sigue");
+  deps.graph.sigue = async () => true;
+  assert.equal(await atenderMensaje(deps, { tipo: "mensaje", cuenta: "222", usuario: "u1", payload: null }), "enviado");
+  assert.equal(llamadas.at(-2)[2].attachment.type, "image");
+});
+
+test("entrega: si Meta rechaza el botón del primer DM, va en texto pidiendo responder", async () => {
+  const { deps, llamadas } = conEntrega({ falla: "boton" });
+  assert.equal(await atenderComentario(deps, com("mapas")), "enviado");
+  const priv = llamadas.filter((l) => l[0] === "privado");
+  assert.equal(priv.length, 1);
+  assert.match(priv[0][2].text, /^¿Te envío los mapas\? 👇\nRespóndeme cualquier mensaje y te lo envío/);
+});

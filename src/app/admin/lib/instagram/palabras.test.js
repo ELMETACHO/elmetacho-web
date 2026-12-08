@@ -68,3 +68,15 @@ test("respuesta propia: también reconoce cualquier variación", () => {
   assert.equal(esRespuestaPropia("ya te llego el curso ✨", lista), true);
   assert.equal(esRespuestaPropia("te envie el curso 📩", lista), true);
 });
+
+test("entrega: se valida con la carpeta de la cuenta; con entrega el link es opcional", () => {
+  const base = { palabra: "mapas", respuesta_publica: "Listo", mensaje_dm: "¿Te los envío? 👇", link: "" };
+  const ok = validarDisparadores([{ ...base, entrega: { boton: "", archivo: { pathname: "dmatico/222/m.png" }, opciones: [] } }], () => "x", { prefijo: "dmatico/222/" });
+  assert.deepEqual(ok.errores, []);
+  assert.deepEqual(ok.disparadores[0].entrega, { boton: "Sí, envíamelo", archivo: { pathname: "dmatico/222/m.png", tipo: "imagen" }, opciones: [] });
+  assert.match(validarDisparadores([base], () => "x").errores.join(" "), /https/);   // sin entrega, el link sigue siendo obligatorio
+  const ajeno = validarDisparadores([{ ...base, entrega: { archivo: { pathname: "dmatico/999/m.png" } } }], () => "x", { prefijo: "dmatico/222/" });
+  assert.match(ajeno.errores.join(" "), /#1: Contenido: el archivo no es válido/);
+  const vacia = validarDisparadores([{ ...base, link: "https://a.co", entrega: { boton: "x", opciones: [] } }], () => "x");
+  assert.equal("entrega" in vacia.disparadores[0], false);   // entrega sin archivo ni opciones no se guarda
+});

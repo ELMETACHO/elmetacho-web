@@ -1,6 +1,7 @@
 // palabras.js — disparadores por palabra clave (spec 2026-10-25 §4.3). Coincide la palabra o frase completa,
 // sin mayúsculas ni tildes ni signos; la primera activa de la lista gana.
 import { clave } from "./claves.js";
+import { hayEntrega, validarEntrega } from "./entrega.js";
 
 const MAX = 50;
 const normal = (s) => String(s ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
@@ -36,7 +37,8 @@ function limpiarVariaciones(v, principal) {
 
 const texto = (v, max) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
-export function validarDisparadores(lista, nuevoId) {
+// prefijo: carpeta de Blob de la cuenta (dmatico/<cuenta>/); sin prefijo no se aceptan archivos.
+export function validarDisparadores(lista, nuevoId, { prefijo = null } = {}) {
   if (!Array.isArray(lista) || lista.length > MAX) return { disparadores: [], errores: ["La lista no es válida."] };
   const errores = [], vistas = new Set(), disparadores = [];
   lista.forEach((x, k) => {
@@ -56,10 +58,18 @@ export function validarDisparadores(lista, nuevoId) {
     else if (vistas.has(tokens(d.palabra))) errores.push(`${n}: palabra repetida («${d.palabra}»).`);
     vistas.add(tokens(d.palabra));
     if (!d.respuesta_publica || !d.mensaje_dm) errores.push(`${n}: faltan la respuesta pública o el mensaje del DM.`);
-    let url = null;
-    try { url = new URL(d.link); } catch { /* se avisa abajo */ }
-    if (url?.protocol !== "https:") errores.push(`${n}: el link debe empezar por https://`);
-    if (Buffer.byteLength(`${d.mensaje_dm}\n${d.link}`, "utf8") > 1000) errores.push(`${n}: el mensaje con el link pasa de 1000 bytes (límite de Instagram).`);
+    if (x?.entrega) {
+      const v = validarEntrega(x.entrega, prefijo);
+      v.errores.forEach((e) => errores.push(`${n}: ${e}`));
+      if (v.entrega && hayEntrega({ entrega: v.entrega })) d.entrega = v.entrega;
+    }
+    // Con entrega (botón + archivo/opciones) el link es opcional; sin ella es lo que se envía, así que es obligatorio.
+    if (d.link || !d.entrega) {
+      let url = null;
+      try { url = new URL(d.link); } catch { /* se avisa abajo */ }
+      if (url?.protocol !== "https:") errores.push(`${n}: el link debe empezar por https://`);
+    }
+    if (Buffer.byteLength(d.link ? `${d.mensaje_dm}\n${d.link}` : d.mensaje_dm, "utf8") > 1000) errores.push(`${n}: el mensaje con el link pasa de 1000 bytes (límite de Instagram).`);
     disparadores.push(d);
   });
   return { disparadores: errores.length ? [] : disparadores, errores };

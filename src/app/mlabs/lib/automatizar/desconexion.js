@@ -5,7 +5,8 @@ import { tokenDe } from "../../../admin/lib/instagram/token.js";
 import { CLIENTES, clavesDeCuenta, leerMarca, leerSuscripcion } from "./marcas.js";
 import { claveAsid } from "./vuelta.js";
 
-export async function desconectarCuenta({ r, env, ig, mp, avisar }, cuenta) {
+// archivos: { borrar(cuenta) } — imágenes y videos de la marca en Blob (opcional en pruebas).
+export async function desconectarCuenta({ r, env, ig, mp, avisar, archivos = null }, cuenta) {
   if (cuenta === env.IG_CUENTA_PALABRAS) throw new Error("La cuenta casa no se desconecta desde el panel.");
   if (cuenta === env.IG_CUENTA_CABINA) throw new Error("La cuenta de la Cabina no se desconecta desde el panel.");
   const avisos = [];
@@ -20,6 +21,9 @@ export async function desconectarCuenta({ r, env, ig, mp, avisar }, cuenta) {
   await r.sRem(CLIENTES, cuenta);
   if (token) {
     try { await ig.desuscribirWebhook({ token }); } catch (e) { avisos.push(`Meta: ${e.message}`); }
+  }
+  if (archivos) {
+    try { await archivos.borrar(cuenta); } catch (e) { avisos.push(`archivos: ${e.message} — bórralos a mano (dmatico/${cuenta}/)`); }
   }
   if (s?.id_mp && s.estado_mp !== "cancelled") {
     try { await mp.cancelarSuscripcion({ id: s.id_mp }); } catch (e) { avisos.push(`Mercado Pago: ${e.message} — cancélala a mano (${s.id_mp})`); }

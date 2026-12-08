@@ -5,11 +5,12 @@ import { clave } from "./claves.js";
 import { pausaVigente } from "./estado.js";
 import { tokenInvalido } from "./graph.js";
 import { buscarDisparador, esRespuestaPropia, respuestasPublicas } from "./palabras.js";
+import { PAYLOAD_ENTREGA, hayEntrega, leerOpcion, mensajesEntrega, mensajesOpcion } from "./entrega.js";
 
 export const BOTON = "Ya te sigo";
 export const PAYLOAD = "YA_TE_SIGO";
 const DIA_S = 86400;
-const conBoton = (text) => ({ text, quick_replies: [{ content_type: "text", title: BOTON, payload: PAYLOAD }] });
+const conBoton = (text, title = BOTON, payload = PAYLOAD) => ({ text, quick_replies: [{ content_type: "text", title, payload }] });
 const conLink = (d) => ({ text: `${d.mensaje_dm}\n${d.link}` });
 
 // Último DM que MLABS envió por la cuenta: el panel lo muestra para que la marca (y el revisor de Meta) vea el envío.
@@ -28,6 +29,8 @@ export async function leerUltimoDm(r, cuenta) {
   try { return JSON.parse(v); } catch { return null; }
 }
 
+const sinEnlace = async () => { throw new Error("falta el enlace de archivos (Blob)"); };
+
 export async function atenderComentario({ r, graph, disparadores, fallo, token, ahora = Date.now, azar = Math.random }, a) {
   if (!a.id || !a.usuario || a.usuario === a.cuenta) return "propio";
   if (await pausaVigente(r, a.cuenta, token)) return "pausa";
@@ -44,9 +47,13 @@ export async function atenderComentario({ r, graph, disparadores, fallo, token, 
     }
   }
   try {
-    if (d.pedir_seguir) {
+    if (d.pedir_seguir || hayEntrega(d)) {
       await r.set(clave(a.cuenta, "esperando", a.usuario), d.id, { expiration: { type: "EX", value: DIA_S } });   // antes de enviar: el toque puede llegar enseguida
-      await anotarDm(r, a.cuenta, ahora, d, "comentario", await privadoConRespaldo(graph, a.cuenta, a.id));
+      const [m, solo] = d.pedir_seguir
+        ? [conBoton("Para recibirlo, sígueme y toca 👇"), { text: "Para recibirlo, sígueme y respóndeme cualquier mensaje 👇" }]
+        : [conBoton(d.mensaje_dm, d.entrega.boton, PAYLOAD_ENTREGA), { text: `${d.mensaje_dm}
+Respóndeme cualquier mensaje y te lo envío 👇` }];
+      await anotarDm(r, a.cuenta, ahora, d, "comentario", await privadoConRespaldo(graph, a.cuenta, a.id, m, solo));
     } else {
       const m = conLink(d);
       await graph.privado(a.cuenta, a.id, m);
@@ -61,20 +68,42 @@ export async function atenderComentario({ r, graph, disparadores, fallo, token, 
 
 // Si Meta rechaza el botón en la respuesta privada, se reintenta una vez con solo texto (cualquier mensaje cuenta).
 // Devuelve el mensaje que salió.
-async function privadoConRespaldo(graph, cuenta, id) {
-  const m = conBoton("Para recibirlo, sígueme y toca 👇");
+async function privadoConRespaldo(graph, cuenta, id, m, solo) {
   try {
     await graph.privado(cuenta, id, m);
     return m;
   } catch (e) {
     if (tokenInvalido(e)) throw e;
-    const solo = { text: "Para recibirlo, sígueme y respóndeme cualquier mensaje 👇" };
     await graph.privado(cuenta, id, solo);
     return solo;
   }
 }
 
-export async function atenderMensaje({ r, graph, disparadores, fallo, token, ahora = Date.now }, a) {
+// Envía varios mensajes en orden; en el último DM anotado queda el último texto (o el del archivo).
+async function enviarVarios({ r, graph, ahora }, cuenta, usuario, d, ms) {
+  for (const m of ms) {
+    await graph.mensaje(cuenta, usuario, m);
+    await anotarDm(r, cuenta, ahora, d, "mensaje", m.text ? m : { text: m.attachment ? `[${m.attachment.type === "video" ? "video" : "imagen"}]` : "" });
+  }
+}
+
+export async function atenderMensaje({ r, graph, disparadores, fallo, token, ahora = Date.now, enlace = sinEnlace }, a) {
+  // Toque en una opción del menú: no necesita espera (la persona acaba de escribir, la ventana de 24 h está abierta).
+  const op = leerOpcion(a.payload);
+  if (op && a.usuario) {
+    const d = disparadores.find((x) => x.id === op.id && x.activa !== false);
+    const ms = d ? await mensajesOpcion(d, op.n, enlace).catch(() => null) : null;
+    if (ms) {
+      if (await pausaVigente(r, a.cuenta, token)) return "pausa";
+      try {
+        await enviarVarios({ r, graph, ahora }, a.cuenta, a.usuario, d, ms);
+        return "opcion";
+      } catch (e) {
+        await fallo(e);
+        return "fallo";
+      }
+    }
+  }
   const k = clave(a.cuenta, "esperando", a.usuario);
   const idD = a.usuario ? await r.get(k) : null;
   if (!idD) return "sin espera";
@@ -82,10 +111,9 @@ export async function atenderMensaje({ r, graph, disparadores, fallo, token, aho
   const d = disparadores.find((x) => x.id === idD);
   if (!d) { await r.del(k); return "sin disparador"; }
   try {
-    if (await graph.sigue(a.usuario)) {
-      const m = conLink(d);
-      await graph.mensaje(a.cuenta, a.usuario, m);
-      await anotarDm(r, a.cuenta, ahora, d, "mensaje", m);
+    if (!d.pedir_seguir || await graph.sigue(a.usuario)) {
+      const ms = hayEntrega(d) ? await mensajesEntrega(d, enlace) : [conLink(d)];
+      await enviarVarios({ r, graph, ahora }, a.cuenta, a.usuario, d, ms);
       await r.del(k);
       return "enviado";
     }

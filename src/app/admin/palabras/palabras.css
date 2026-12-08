@@ -70,3 +70,16 @@ textarea.pk-input { resize: vertical; min-height: 96px; }
 .pk-meta { color: var(--pk-gris); font-size: 14px; }
 .pk-peligro { background: none; border: 0; padding: 0; font: inherit; color: var(--pk-rojo); font-weight: 700; text-decoration: underline; cursor: pointer; margin-top: 30px; }
 .pk details summary { cursor: pointer; color: var(--pk-gris); font-weight: 700; }
+
+/* botón y contenido (entrega 2) */
+.pk-entrega { display: grid; gap: 14px; background: #fffbea; border: 2px dashed var(--pk-amarillo); border-radius: 16px; padding: 14px; }
+.pk-entrega-off { background: #fafafa; border-color: var(--pk-linea); }
+.pk-pasos-flujo { margin: 0; padding-left: 20px; color: var(--pk-gris); font-size: 14.5px; display: grid; gap: 4px; }
+.pk-pasos-flujo b { color: var(--pk-tinta); }
+.pk-opcion { display: grid; gap: 10px; background: #fff; border: 2px solid var(--pk-tinta); border-radius: 14px; padding: 12px; box-shadow: 3px 3px 0 var(--pk-tinta); }
+.pk-subir { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; border: 2px dashed var(--pk-tinta); border-radius: 14px;
+  font-weight: 800; color: var(--pk-tinta); cursor: pointer; background: #fff; position: relative; }
+.pk-subir input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.pk-archivo { background: #fff; border: 2px solid var(--pk-linea); border-radius: 14px; padding: 8px 10px; }
+.pk-archivo-nombre { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+.pk-error-campo { color: var(--pk-rojo); font-weight: 700; font-size: 14px; margin: 0; }

@@ -2,6 +2,7 @@
 // para poder probarlo con un Redis en memoria: Next solo admite los métodos HTTP como exportaciones de la ruta.
 import { avisar as avisarDeVerdad } from "../../../admin/lib/deps.js";
 import { atenderComentario, atenderMensaje } from "../../../admin/lib/instagram/automatizacion.js";
+import { enlaceArchivo } from "../../../mlabs/lib/automatizar/archivos.js";
 import { crearManejoDeError, pausar } from "../../../admin/lib/instagram/estado.js";
 import { crearGraph } from "../../../admin/lib/instagram/graph.js";
 import { leerDisparadores } from "../../../admin/lib/instagram/palabras.js";
@@ -51,7 +52,7 @@ export async function atenderEvento(r, evento, { env = process.env, avisar = avi
       const token = await tokenDe(r, env, a.cuenta);
       if (!token) { if (esCasa) await pausar(r, a.cuenta, avisar, "falta IG_TOKEN_LABS"); continue; }
       const fallo = crearManejoDeError({ r, cuenta: a.cuenta, ahora, avisar, token, casa: esCasa });
-      const deps = { r, graph: crearGraph({ token }), disparadores: await leerDisparadores(r, a.cuenta), fallo, token };
+      const deps = { r, graph: crearGraph({ token }), disparadores: await leerDisparadores(r, a.cuenta), fallo, token, enlace: enlaceArchivo };   // enlace: URL firmada de 1 h para imágenes/videos
       const res = a.tipo === "comentario" ? await atenderComentario(deps, a) : await atenderMensaje(deps, a);
       console.log(`webhook instagram: ${a.cuenta} ${a.tipo} → ${res}`);
     }

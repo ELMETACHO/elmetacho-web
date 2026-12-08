@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import "./palabras.css";
+import Entrega from "./Entrega.jsx";
 
 const vacio = () => ({ palabra: "", respuesta_publica: "¡Enviado! Revisa tu DM 📩", mensaje_dm: "", link: "", pedir_seguir: false, activa: true });
 
@@ -21,11 +22,12 @@ function Campo({ etiqueta, contador, children }) {
   return <label className="pk-campo"><span className="pk-etiqueta"><span>{etiqueta}</span>{contador}</span>{children}</label>;
 }
 
-export default function Palabras({ Titulo = "h1", api = "/admin/api/palabras", titulo = "Palabras clave · metacholabs", volver = { href: "/admin", texto: "← Admin" }, avisoPausa = "En pausa: el token no sirve o falta. Pega uno nuevo en Vercel (IG_TOKEN_LABS)." }) {
+export default function Palabras({ subida = null, Titulo = "h1", api = "/admin/api/palabras", titulo = "Palabras clave · metacholabs", volver = { href: "/admin", texto: "← Admin" }, avisoPausa = "En pausa: el token no sirve o falta. Pega uno nuevo en Vercel (IG_TOKEN_LABS)." }) {
   const [lista, setLista] = useState(null);
   const [pausa, setPausa] = useState(false);
   const [msg, setMsg] = useState("");
-  const [aviso, setAviso] = useState(null);   // { ok, texto }: confirmación grande y visible al guardar
+  const [aviso, setAviso] = useState(null);
+  const [carpeta, setCarpeta] = useState(null);   // dmatico/<cuenta>/: donde se suben las imágenes y videos   // { ok, texto }: confirmación grande y visible al guardar
   useEffect(() => {
     (async () => {
       try {
@@ -34,12 +36,16 @@ export default function Palabras({ Titulo = "h1", api = "/admin/api/palabras", t
         if (!r.ok || d.error) return setMsg(d.error || ERROR_CARGA);
         setLista(d.disparadores);
         setPausa(d.pausa);
+        setCarpeta(d.carpeta ?? null);
       } catch {
         setMsg(ERROR_CARGA);
       }
     })();
   }, []);
-  const cambiar = (k, campo, valor) => { setMsg(""); setLista(lista.map((d, i) => (i === k ? { ...d, [campo]: valor } : d))); };
+  const cambiar = (k, campo, valor) => {
+    setMsg("");
+    setLista(lista.map((d, i) => { if (i !== k) return d; const x = { ...d, [campo]: valor }; if (valor === undefined) delete x[campo]; return x; }));
+  };
   // Variaciones de la respuesta pública (hasta 2 además de la principal); en cada comentario se usa una al azar.
   const variar = (k, f) => cambiar(k, "variaciones", f(lista[k].variaciones ?? []));
   async function guardar() {
@@ -96,9 +102,10 @@ export default function Palabras({ Titulo = "h1", api = "/admin/api/palabras", t
             <Campo etiqueta="Mensaje del DM" contador={<Contador n={bytesDm(d)} max={LIM.dm} titulo="Límite de Instagram para el mensaje con el link. Tildes y emojis cuentan más de uno." />}>
               <textarea className="pk-input" rows={3} value={d.mensaje_dm} onChange={(e) => cambiar(k, "mensaje_dm", e.target.value)} />
             </Campo>
-            <Campo etiqueta="Link">
+            <Campo etiqueta={d.entrega ? <>Link <small>(opcional)</small></> : "Link"}>
               <input className="pk-input" inputMode="url" placeholder="https://" value={d.link} onChange={(e) => cambiar(k, "link", e.target.value)} />
             </Campo>
+            <Entrega d={d} cambiar={(campo, v) => cambiar(k, campo, v)} carpeta={carpeta} subida={subida} />
             <div className="pk-opciones">
               <label className="pk-check"><input type="checkbox" checked={d.pedir_seguir} onChange={(e) => cambiar(k, "pedir_seguir", e.target.checked)} /> Pedir que me siga</label>
               <label className="pk-check"><input type="checkbox" checked={d.activa} onChange={(e) => cambiar(k, "activa", e.target.checked)} /> Activa</label>

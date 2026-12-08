@@ -69,3 +69,13 @@ test("M-1: borra ANTES de llamar a Meta y a Mercado Pago (el aviso de MP ya no e
   await desconectarCuenta({ r, env, ig, mp, avisar: async () => {} }, "1");
   assert.deepEqual(vistas, [["ig", null], ["mp", null, null]]);
 });
+
+test("desconectar borra también los archivos de la marca; si falla, avisa y sigue", async () => {
+  const base = { env, ig: { desuscribirWebhook: async () => {} }, mp: { cancelarSuscripcion: async () => {} }, avisar: async () => {} };
+  const borrados = [];
+  const res = await desconectarCuenta({ ...base, r: await preparar(), archivos: { borrar: async (c) => borrados.push(c) } }, "1");
+  assert.deepEqual(borrados, ["1"]);
+  assert.equal(res.avisos.length, 0);
+  const res2 = await desconectarCuenta({ ...base, r: await preparar(), archivos: { borrar: async () => { throw new Error("blob caído"); } } }, "1");
+  assert.match(res2.avisos.join(" "), /archivos: blob caído/);
+});
