@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "fecha": "2026-11-28",
+  "tasaUsd": 4000,
+  "cuentas": [
+    {
+      "id": "ahorros",
+      "nombre": "Cuenta de ahorros",
+      "tipo": "liquida",
+      "moneda": "COP",
+      "saldo": 500000
+    },
+    {
+      "id": "dolares",
+      "nombre": "Cuenta en dólares",
+      "tipo": "liquida",
+      "moneda": "USD",
+      "saldo": 100
+    },
+    {
+      "id": "empresa",
+      "nombre": "Cuenta empresarial",
+      "tipo": "empresa",
+      "moneda": "COP",
+      "saldo": 1000000
+    }
+  ],
+  "tarjetas": [
+    {
+      "id": "tarjeta1",
+      "nombre": "Tarjeta uno",
+      "diaPago": 5,
+      "deudaCOP": 800000,
+      "deudaUSD": 20,
+      "gastoMensualCOP": 600000
+    }
+  ],
+  "obligaciones": [
+    {
+      "id": "alquiler",
+      "nombre": "Alquiler",
+      "monto": 1000000,
+      "moneda": "COP",
+      "dia": 1,
+      "cadaMeses": 1
+    },
+    {
+      "id": "agua",
+      "nombre": "Agua",
+      "monto": 150000,
+      "moneda": "COP",
+      "dia": 15,
+      "cadaMeses": 2
+    }
+  ],
+  "cobros": [
+    {
+      "id": "cobro1",
+      "nombre": "Pago de una plataforma",
+      "monto": 500,
+      "moneda": "USD",
+      "fecha": "2026-12-21",
+      "fechaMin": "2026-12-20",
+      "fechaMax": "2026-12-25",
+      "montoMin": 400,
+      "estado": "esperado",
+      "nota": "Ciclo mensual; paga entre el 20 y el 25"
+    },
+    {
+      "id": "cobro2",
+      "nombre": "Préstamo a un familiar",
+      "monto": 1000000,
+      "moneda": "COP",
+      "fecha": null,
+      "estado": "esperado"
+    }
+  ]
+}
