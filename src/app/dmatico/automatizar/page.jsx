@@ -41,9 +41,9 @@ export default async function Automatizar({ searchParams }) {
         </ul>
         {error && <p role="alert" className="d-alerta">{error}</p>}
         {/* El inicio de sesión corre en el dominio registrado en Meta (mlabs.elmetacho.com hasta que DMATICO_URL apunte a dmatico.com). */}
-        <a href={`${DMATICO_APP}/api/mlabs/instagram/entrar`} className="d-btn d-ig" style={{ marginTop: 8 }}>
+        <a href={`${DMATICO_APP}/api/mlabs/instagram/entrar`} className="d-btn d-ig" style={{ marginTop: 12 }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/marca/instagram-glyph.png" alt="" width={20} height={20} />
+          <img src="/marca/instagram-glyph.png" alt="" width={28} height={28} />
           Iniciar sesión con Instagram
         </a>
         <p style={{ fontSize: 14, color: "#5b5b5b", marginTop: 16 }}>
