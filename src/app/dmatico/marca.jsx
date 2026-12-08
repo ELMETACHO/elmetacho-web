@@ -2,7 +2,7 @@
 // Los enlaces usan `base`: "" en dmatico.com y "/dmatico" en la vista previa (pruebas.elmetacho.com/dmatico).
 import Link from "next/link";
 import { headers } from "next/headers";
-import { CORREO_MARCAS } from "../mlabs/lib/sitios.js";
+import { CORREO_DMATICO } from "../mlabs/lib/sitios.js";
 
 export async function base() {
   const host = (await headers()).get("host") || "";
@@ -64,7 +64,7 @@ export async function DmaticoFooter() {
             <h4>DMático</h4>
             <Link href={`${b}/automatizar`}>Empezar</Link>
             <Link href={`${b}/panel`}>Mi panel</Link>
-            <a href={`mailto:${CORREO_MARCAS}`}>{CORREO_MARCAS}</a>
+            <a href={`mailto:${CORREO_DMATICO}`}>{CORREO_DMATICO}</a>
           </div>
           <div>
             <h4>Legal</h4>
