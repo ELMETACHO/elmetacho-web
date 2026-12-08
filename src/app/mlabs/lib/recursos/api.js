@@ -9,7 +9,7 @@ import { ACADEMIA, VIEJO } from "../sitios.js";
 export const CUENTA_LABS = "17841480070378472";
 // Los links nuevos salen con el dominio de la academia; los viejos de mlabs.elmetacho.com siguen sirviendo (redirección 301).
 export const BASE = ACADEMIA;
-const BASES_VALIDAS = [ACADEMIA, VIEJO];
+const BASES_VALIDAS = [ACADEMIA, "https://elmetacho.com", "https://www.elmetacho.com", VIEJO];
 export const enlaceRecurso = (slug) => `${BASE}/recursos/${slug}`;
 
 const tok = (s) => normalizar(s).replace(/[^\p{L}\p{N}]+/gu, " ").trim();

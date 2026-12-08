@@ -25,11 +25,11 @@ test("guarda el recurso y crea la regla palabra → link en un paso", async () =
   const m = memoria();
   const r = await guardarRecurso({ recurso: guia() }, { almacen: m.almacen, contexto, nuevoId, revalidar: (s) => m.revalidados.push(s) });
   assert.equal(r.status, 200, JSON.stringify(r.body));
-  assert.equal(r.body.link, "https://elmetacho.com/recursos/skills");
+  assert.equal(r.body.link, "https://www.elmetacho.com/recursos/skills");
   assert.ok(m.recursos.has("skills"));
   const d = m.disp[CUENTA_LABS];
   assert.equal(d.length, 1);
-  assert.equal(d[0].link, "https://elmetacho.com/recursos/skills");
+  assert.equal(d[0].link, "https://www.elmetacho.com/recursos/skills");
   assert.equal(d[0].palabra, "SKILLS");
   assert.deepEqual(m.revalidados, ["skills"]);
 });
@@ -42,7 +42,7 @@ test("actualiza la regla existente de la misma palabra sin duplicarla", async ()
   const [d] = m.disp[CUENTA_LABS];
   assert.equal(m.disp[CUENTA_LABS].length, 1);
   assert.deepEqual([d.id, d.respuesta_publica, d.pedir_seguir, d.activa], ["x1", "Va por DM", true, false]);
-  assert.equal(d.link, "https://elmetacho.com/recursos/skills");
+  assert.equal(d.link, "https://www.elmetacho.com/recursos/skills");
 });
 
 test("regla: false solo guarda el recurso (migración)", async () => {
@@ -110,7 +110,7 @@ test("palabra suelta → página de mlabs (p. ej. /ahorra): upsert, candado y so
 test("acepta links de elmetacho.com y, por la transición, los viejos de mlabs.elmetacho.com; rechaza otros dominios", async () => {
   const { guardarPalabra } = await import("./api.js");
   const m = memoria([]);
-  assert.equal((await guardarPalabra({ palabra: "NUEVO", link: "https://elmetacho.com/ahorra" }, { almacen: m.almacen, nuevoId })).status, 200);
+  assert.equal((await guardarPalabra({ palabra: "NUEVO", link: "https://www.elmetacho.com/ahorra" }, { almacen: m.almacen, nuevoId })).status, 200);
   assert.equal((await guardarPalabra({ palabra: "VIEJO", link: "https://mlabs.elmetacho.com/ahorra" }, { almacen: m.almacen, nuevoId })).status, 200);
   assert.equal((await guardarPalabra({ palabra: "OTRO", link: "https://otro.com/x" }, { almacen: m.almacen, nuevoId })).status, 400);
 });

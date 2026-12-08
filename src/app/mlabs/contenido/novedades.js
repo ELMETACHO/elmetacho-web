@@ -3,7 +3,7 @@
 // Cada novedad lleva fuente oficial con enlace https: sin fuente, el build falla (contenido/validar.js).
 // Para la edición de la próxima semana: copia el bloque de abajo, ponlo de primero y cambia fecha, textos y fuentes.
 
-// Palabra que la gente comenta en los videos para recibir el acceso por DM (ManyChat → https://elmetacho.com/novedades).
+// Palabra que la gente comenta en los videos para recibir el acceso por DM (ManyChat → https://www.elmetacho.com/novedades).
 export const PALABRA_NOVEDADES = "NOVEDADES";
 
 export const ediciones = [

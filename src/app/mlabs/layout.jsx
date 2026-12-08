@@ -16,9 +16,9 @@ export const metadata = {
     locale: "es_CO",
     siteName: "El Metacho",   // sin title: Next usa el título de cada página
     description,
-    images: [{ url: "https://elmetacho.com/videos/gps.jpg", width: 540, height: 960, alt: "El Metacho" }],
+    images: [{ url: "https://www.elmetacho.com/videos/gps.jpg", width: 540, height: 960, alt: "El Metacho" }],
   },
-  twitter: { card: "summary_large_image", description, images: ["https://elmetacho.com/videos/gps.jpg"] },
+  twitter: { card: "summary_large_image", description, images: ["https://www.elmetacho.com/videos/gps.jpg"] },
 };
 
 export default function MlabsLayout({ children }) {

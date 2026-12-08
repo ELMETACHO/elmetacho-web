@@ -7,7 +7,7 @@
 const limpio = (u) => String(u).replace(/\/+$/, "");
 
 export const VIEJO = "https://mlabs.elmetacho.com";
-export const ACADEMIA = limpio(process.env.ACADEMIA_URL || "https://elmetacho.com");
+export const ACADEMIA = limpio(process.env.ACADEMIA_URL || "https://www.elmetacho.com");
 export const DMATICO_PUBLICO = "https://dmatico.com";
 export const DMATICO_APP = limpio(process.env.DMATICO_URL || VIEJO);
 export const CORREO_MARCAS = "contacto@elmetacho.com";

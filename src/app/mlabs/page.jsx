@@ -11,7 +11,7 @@ import { formatoMoneda, modoTienda, sePuedeComprar } from "./lib/tienda/tienda.j
 // Rediseño «academia» (rama pruebas): estructura tipo converzzo.com en rojo, blanco y negro.
 export const revalidate = 300;
 
-const URL = "https://elmetacho.com";
+const URL = "https://www.elmetacho.com";
 export const metadata = {
   title: { absolute: "MetachoLABS: aprende a usar la IA como la uso yo" },
   description: "Cursos, herramientas y recursos gratis para crear contenido y vender más con Claude, ChatGPT, Gemini y más.",

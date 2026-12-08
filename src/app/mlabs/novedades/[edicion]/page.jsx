@@ -18,7 +18,7 @@ export async function generateMetadata({ params }) {
   return {
     title: { absolute: `Novedades de IA · ${e.titulo} · El Metacho` },
     description: e.intro,
-    alternates: { canonical: actual ? "https://elmetacho.com/novedades" : `https://elmetacho.com/novedades/${e.slug}` },
+    alternates: { canonical: actual ? "https://www.elmetacho.com/novedades" : `https://www.elmetacho.com/novedades/${e.slug}` },
   };
 }
 

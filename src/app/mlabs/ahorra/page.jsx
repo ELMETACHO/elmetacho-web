@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 export const metadata = {
   title: { absolute: `${AHORRA.nombre}: tu PDF a texto limpio para Claude, ChatGPT, Gemini y más · El Metacho` },
   description: `${AHORRA.frase}. PDF, Word, Excel, PowerPoint o HTML a Markdown limpio. 3 archivos gratis.`,
-  alternates: { canonical: "https://elmetacho.com/ahorra" },
+  alternates: { canonical: "https://www.elmetacho.com/ahorra" },
 };
 
 const preguntas = [
