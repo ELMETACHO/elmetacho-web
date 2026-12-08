@@ -82,14 +82,32 @@ async function privadoConRespaldo(graph, cuenta, id, m, solo) {
 }
 
 // Envía varios mensajes en orden; en el último DM anotado queda el último texto (o el del archivo).
-async function enviarVarios({ r, graph, ahora }, cuenta, usuario, d, ms) {
-  for (const m of ms) {
+// Con pausa (d.pausa segundos) el primero sale ya y el resto se envía DESPUÉS de responder a Meta (despues = after de
+// Next), cada uno precedido de «escribiendo…» y la espera. Sin despues (o sin pausa) sale todo de una.
+async function enviarVarios({ r, graph, ahora, despues, esperar = dormir, fallo }, cuenta, usuario, d, ms) {
+  const uno = async (m, rr = r) => {
     await graph.mensaje(cuenta, usuario, m);
-    await anotarDm(r, cuenta, ahora, d, "mensaje", m.text ? m : { text: m.attachment ? `[${m.attachment.type === "video" ? "video" : "imagen"}]` : "" });
-  }
+    await anotarDm(rr, cuenta, ahora, d, "mensaje", m.text ? m : { text: m.attachment ? `[${m.attachment.type === "video" ? "video" : "imagen"}]` : "" });
+  };
+  if (!d.pausa || !despues || ms.length < 2) { for (const m of ms) await uno(m); return; }
+  await uno(ms[0]);
+  // despues entrega una conexión de Redis nueva (la del webhook ya se cerró al responder); en pruebas, la misma.
+  despues(async (rr = r) => {
+    try {
+      for (const m of ms.slice(1)) {
+        try { await graph.escribiendo?.(cuenta, usuario); } catch { /* «escribiendo…» es un adorno: si Meta no lo acepta, se sigue */ }
+        await esperar(d.pausa * 1000);
+        await uno(m, rr);
+      }
+    } catch (e) {
+      await fallo?.(e);
+    }
+  });
 }
+const dormir = (ms) => new Promise((ok) => setTimeout(ok, ms));
 
-export async function atenderMensaje({ r, graph, disparadores, fallo, token, ahora = Date.now, enlace = sinEnlace }, a) {
+export async function atenderMensaje({ r, graph, disparadores, fallo, token, ahora = Date.now, enlace = sinEnlace, despues = null, esperar }, a) {
+  const envio = { r, graph, ahora, despues, esperar, fallo };
   // Toque en una opción del menú: no necesita espera (la persona acaba de escribir, la ventana de 24 h está abierta).
   const op = leerOpcion(a.payload);
   if (op && a.usuario) {
@@ -98,7 +116,7 @@ export async function atenderMensaje({ r, graph, disparadores, fallo, token, aho
     if (ms) {
       if (await pausaVigente(r, a.cuenta, token)) return "pausa";
       try {
-        await enviarVarios({ r, graph, ahora }, a.cuenta, a.usuario, d, ms);
+        await enviarVarios(envio, a.cuenta, a.usuario, d, ms);
         return "opcion";
       } catch (e) {
         await fallo(e);
@@ -115,7 +133,7 @@ export async function atenderMensaje({ r, graph, disparadores, fallo, token, aho
   try {
     if (!d.pedir_seguir || await graph.sigue(a.usuario)) {
       const ms = hayEntrega(d) ? await mensajesEntrega(d, enlace) : [conLink(d)];
-      await enviarVarios({ r, graph, ahora }, a.cuenta, a.usuario, d, ms);
+      await enviarVarios(envio, a.cuenta, a.usuario, d, ms);
       await r.del(k);
       return "enviado";
     }

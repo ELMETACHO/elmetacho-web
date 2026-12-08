@@ -34,7 +34,7 @@ async function cuentasQueResponden(r, evento, env) {
   return responden;
 }
 
-export async function atenderEvento(r, evento, { env = process.env, avisar = avisarDeVerdad, ahora = Date.now } = {}) {
+export async function atenderEvento(r, evento, { env = process.env, avisar = avisarDeVerdad, ahora = Date.now, despues = null } = {}) {
   const casa = env.IG_CUENTA_PALABRAS;
   const responden = await cuentasQueResponden(r, evento, env);
   const { acciones, desconocidas } = repartir(evento, { cabina: env.IG_CUENTA_CABINA, responden });
@@ -52,7 +52,7 @@ export async function atenderEvento(r, evento, { env = process.env, avisar = avi
       const token = await tokenDe(r, env, a.cuenta);
       if (!token) { if (esCasa) await pausar(r, a.cuenta, avisar, "falta IG_TOKEN_LABS"); continue; }
       const fallo = crearManejoDeError({ r, cuenta: a.cuenta, ahora, avisar, token, casa: esCasa });
-      const deps = { r, graph: crearGraph({ token }), disparadores: await leerDisparadores(r, a.cuenta), fallo, token, enlace: enlaceArchivo };   // enlace: URL firmada de 1 h para imágenes/videos
+      const deps = { r, graph: crearGraph({ token }), disparadores: await leerDisparadores(r, a.cuenta), fallo, token, enlace: enlaceArchivo, despues };   // enlace: URL firmada de 1 h para imágenes/videos
       const res = a.tipo === "comentario" ? await atenderComentario(deps, a) : await atenderMensaje(deps, a);
       console.log(`webhook instagram: ${a.cuenta} ${a.tipo} → ${res}`);
     }

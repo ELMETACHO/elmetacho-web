@@ -214,3 +214,33 @@ test("seguir con texto propio: si Meta rechaza el botón, el texto propio va con
   await atenderComentario(deps, com("la guía"));
   assert.equal(llamadas.find((l) => l[0] === "privado")[2].text, "Sígueme y te mando la guía 🙌\nCuando me sigas, respóndeme cualquier mensaje 👇");
 });
+
+test("pausa: el primer mensaje sale ya; los demás, después de responder a Meta, con «escribiendo…» y la espera", async () => {
+  const { deps, llamadas } = conEntrega();
+  deps.disparadores = [{ ...mapas, pausa: 4 }];
+  const tareas = [], esperas = [];
+  deps.despues = (fn) => tareas.push(fn);
+  deps.esperar = async (ms) => esperas.push(ms);
+  deps.graph.escribiendo = async (c, u) => llamadas.push(["escribiendo", u]);
+  await deps.r.set("ig:222:esperando:u1", "d3");
+  assert.equal(await atenderMensaje(deps, { tipo: "mensaje", cuenta: "222", usuario: "u1", payload: "ENTREGA" }), "enviado");
+  assert.deepEqual(llamadas.map((l) => l[0]), ["mensaje"]);   // la imagen sale de una
+  assert.equal(tareas.length, 1);
+  await tareas[0]();
+  assert.deepEqual(llamadas.map((l) => l[0]), ["mensaje", "escribiendo", "mensaje"]);
+  assert.deepEqual(esperas, [4000]);
+});
+
+test("pausa: si falla «escribiendo…» igual se envía; sin despues (pruebas viejas) se envía todo de una", async () => {
+  const { deps, llamadas } = conEntrega();
+  deps.disparadores = [{ ...mapas, pausa: 2 }];
+  deps.despues = async (fn) => fn();
+  deps.esperar = async () => {};
+  deps.graph.escribiendo = async () => { throw new Error("no soportado"); };
+  assert.equal(await atenderMensaje(deps, { tipo: "mensaje", cuenta: "222", usuario: "u9", payload: "OPCION:d3:0" }), "opcion");
+  assert.deepEqual(llamadas.map((l) => l[0]), ["mensaje", "mensaje"]);
+  const b = conEntrega();
+  b.deps.disparadores = [{ ...mapas, pausa: 2 }];
+  assert.equal(await atenderMensaje(b.deps, { tipo: "mensaje", cuenta: "222", usuario: "u9", payload: "OPCION:d3:0" }), "opcion");
+  assert.equal(b.llamadas.length, 2);
+});

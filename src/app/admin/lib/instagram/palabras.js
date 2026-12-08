@@ -4,6 +4,7 @@ import { clave } from "./claves.js";
 import { hayEntrega, validarEntrega, validarSeguir } from "./entrega.js";
 
 const MAX = 50;
+export const MAX_PAUSA = 15;
 const normal = (s) => String(s ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 const tokens = (s) => (normal(s).match(/[\p{L}\p{N}]+/gu) ?? []).join(" ");
 
@@ -52,6 +53,9 @@ export function validarDisparadores(lista, nuevoId, { prefijo = null } = {}) {
       pedir_seguir: Boolean(x?.pedir_seguir),
       activa: x?.activa !== false,
     };
+    // Pausa entre mensajes del DM (segundos, con «escribiendo…»), como el retraso de ManyChat. 0 = sin pausa.
+    const pausa = Math.min(MAX_PAUSA, Math.round(Number(x?.pausa)));
+    if (pausa > 0) d.pausa = pausa;
     const variaciones = limpiarVariaciones(x?.variaciones, d.respuesta_publica);
     if (variaciones.length) d.variaciones = variaciones;
     if (!tokens(d.palabra)) errores.push(`${n}: falta la palabra clave.`);

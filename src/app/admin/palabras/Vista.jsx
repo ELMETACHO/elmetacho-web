@@ -14,11 +14,13 @@ function Archivo({ a }) {
   return <div className={`vp-archivo vp-${a.tipo}`}><span>{a.tipo === "video" ? "▶" : "🖼️"}</span><small>{a.nombre || a.pathname?.split("/").pop()}</small></div>;
 }
 const Nota = ({ children }) => <p className="vp-nota">{children}</p>;
+const Escribiendo = ({ s }) => (s ? <div className="vp-escribe"><span><i /><i /><i /></span><small>{s} s</small></div> : null);
 
 function Conversacion({ d }) {
   const e = hayEntrega(d) ? d.entrega : null;
   const sg = { ...SEGUIR_DEF, ...(d.seguir ?? {}) };
   const ops = e?.opciones?.filter((o) => o.titulo) ?? [];
+  const p = e ? d.pausa : 0;   // la pausa solo aplica cuando salen varios mensajes seguidos
   const pasos = [];
   if (d.pedir_seguir) {
     pasos.push(<Burbuja key="s">{sg.mensaje}</Burbuja>, <Chips key="sc" titulos={[sg.boton]} tocado={0} />, <Burbuja key="st" yo>{sg.boton}</Burbuja>);
@@ -28,8 +30,12 @@ function Conversacion({ d }) {
     if (!d.pedir_seguir) {
       pasos.push(<Burbuja key="m">{d.mensaje_dm || "Tu mensaje del DM"}</Burbuja>, <Chips key="mc" titulos={[e.boton || BOTON_ENTREGA]} tocado={0} />, <Burbuja key="mt" yo>{e.boton || BOTON_ENTREGA}</Burbuja>);
     }
-    pasos.push(<Archivo key="a" a={e.archivo} />, <Link key="l" url={d.link} />);
+    const tras = [];
+    if (e.archivo) tras.push(<Archivo key="a" a={e.archivo} />);
+    if (d.link) tras.push(<Link key="l" url={d.link} />);
+    tras.forEach((x, i) => { if (i) pasos.push(<Escribiendo key={`e${i}`} s={p} />); pasos.push(x); });
     if (ops.length) {
+      if (tras.length) pasos.push(<Escribiendo key="eq" s={p} />);
       pasos.push(<Burbuja key="q">¿Qué más te interesa? 👇</Burbuja>, <Chips key="qc" titulos={ops.map((o) => o.titulo)} tocado={0} />, <Burbuja key="qt" yo>{ops[0].titulo}</Burbuja>);
       pasos.push(<Archivo key="oa" a={ops[0].archivo} />);
       if (ops[0].mensaje || ops[0].link) pasos.push(<Burbuja key="om">{ops[0].mensaje}{ops[0].link && <><br /><span className="vp-link">{ops[0].link}</span></>}</Burbuja>);

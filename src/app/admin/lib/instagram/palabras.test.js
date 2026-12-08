@@ -92,3 +92,14 @@ test("seguir: textos propios opcionales (solo con «pedir que me siga»), recort
   assert.equal("seguir" in vacio.disparadores[0], false);
   assert.match(validarDisparadores([{ ...base, seguir: { mensaje: "ñ".repeat(600) } }], () => "x").errores.join(" "), /1000/);
 });
+
+test("pausa entre mensajes: 0 a 15 segundos; fuera de rango se ajusta y 0 no se guarda", () => {
+  const base = { palabra: "p", respuesta_publica: "r", mensaje_dm: "m", link: "https://a.co" };
+  const v = (pausa) => validarDisparadores([{ ...base, pausa }], () => "x").disparadores[0].pausa;
+  assert.equal(v(4), 4);
+  assert.equal(v(99), 15);
+  assert.equal(v(-3), undefined);
+  assert.equal(v("6"), 6);
+  assert.equal(v(0), undefined);
+  assert.equal(v("hola"), undefined);
+});

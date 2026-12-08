@@ -62,7 +62,7 @@ export default function Entrega({ d, cambiar, carpeta, subida }) {
   if (!e) {
     return (
       <div className="pk-entrega pk-entrega-off">
-        <label className="pk-check"><input type="checkbox" checked={false} onChange={() => poner({ boton: BOTON_ENTREGA, opciones: [] })} /> Enviar con botón (imagen, video u opciones)</label>
+        <label className="pk-check"><input type="checkbox" checked={false} onChange={() => { poner({ boton: BOTON_ENTREGA, opciones: [] }); if (d.pausa === undefined) cambiar("pausa", 3); }} /> Enviar con botón (imagen, video u opciones)</label>
         <p className="pk-ayuda">Como en ManyChat: primero le llega tu mensaje con un botón y, al tocarlo, recibe el contenido y un menú.</p>
       </div>
     );
@@ -82,6 +82,12 @@ export default function Entrega({ d, cambiar, carpeta, subida }) {
       <Campo etiqueta="Texto del botón" contador={<Contador n={(e.boton ?? "").length} max={MAX_TITULO} titulo="Instagram corta los botones de más de 20 caracteres." />}>
         <input maxLength={MAX_TITULO} className="pk-input" value={e.boton ?? ""} placeholder={BOTON_ENTREGA} onChange={(ev) => poner({ ...e, boton: ev.target.value })} />
       </Campo>
+      <Campo etiqueta="Pausa entre mensajes">
+        <select className="pk-input" value={d.pausa ?? 0} onChange={(ev) => cambiar("pausa", Number(ev.target.value) || undefined)}>
+          {[0, 2, 3, 5, 8, 10, 15].map((n) => <option key={n} value={n}>{n ? `${n} segundos` : "Sin pausa"}</option>)}
+        </select>
+      </Campo>
+      <p className="pk-ayuda">Entre un mensaje y otro se ve «escribiendo…» durante ese tiempo, para que se sienta como una persona.</p>
       <Archivo valor={e.archivo} carpeta={carpeta} subida={subida} onCambio={(a) => { const x = { ...e }; if (a) x.archivo = a; else delete x.archivo; poner(x); }} />
       <div className="pk-campo">
         <span className="pk-etiqueta"><span>Menú de opciones <small>(opcional)</small></span><span className="pk-contador">{ops.length}/{MAX_OPCIONES}</span></span>
