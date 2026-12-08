@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import "./palabras.css";
 import Entrega, { Seguir } from "./Entrega.jsx";
+import Vista from "./Vista.jsx";
 
 const vacio = () => ({ palabra: "", respuesta_publica: "¡Enviado! Revisa tu DM 📩", mensaje_dm: "", link: "", pedir_seguir: false, activa: true });
 
@@ -22,12 +23,14 @@ function Campo({ etiqueta, contador, children }) {
   return <label className="pk-campo"><span className="pk-etiqueta"><span>{etiqueta}</span>{contador}</span>{children}</label>;
 }
 
-export default function Palabras({ subida = null, Titulo = "h1", api = "/admin/api/palabras", titulo = "Palabras clave · metacholabs", volver = { href: "/admin", texto: "← Admin" }, avisoPausa = "En pausa: el token no sirve o falta. Pega uno nuevo en Vercel (IG_TOKEN_LABS)." }) {
+export default function Palabras({ usuario = "metacholabs", subida = null, Titulo = "h1", api = "/admin/api/palabras", titulo = "Palabras clave · metacholabs", volver = { href: "/admin", texto: "← Admin" }, avisoPausa = "En pausa: el token no sirve o falta. Pega uno nuevo en Vercel (IG_TOKEN_LABS)." }) {
   const [lista, setLista] = useState(null);
   const [pausa, setPausa] = useState(false);
   const [msg, setMsg] = useState("");
   const [aviso, setAviso] = useState(null);
-  const [carpeta, setCarpeta] = useState(null);   // dmatico/<cuenta>/: donde se suben las imágenes y videos   // { ok, texto }: confirmación grande y visible al guardar
+  const [carpeta, setCarpeta] = useState(null);
+  const [activo, setActivo] = useState(0);        // palabra que muestra el teléfono «Así quedará»
+  const [verVista, setVerVista] = useState(false); // en celular, la vista previa se abre a pantalla completa   // dmatico/<cuenta>/: donde se suben las imágenes y videos   // { ok, texto }: confirmación grande y visible al guardar
   useEffect(() => {
     (async () => {
       try {
@@ -75,10 +78,12 @@ export default function Palabras({ subida = null, Titulo = "h1", api = "/admin/a
       <Titulo className="pk-titulo">{titulo}</Titulo>
       {pausa && avisoPausa && <p className="pk-alerta">{avisoPausa}</p>}
       <p className="pk-intro">Cuando alguien comenta tu palabra (sin importar mayúsculas ni tildes), le respondemos en público y le llega tu DM con el link. Si un comentario trae varias, gana la primera de la lista.</p>
+      <div className="pk-editor">
+      <div className="pk-columna">
       {lista.map((d, k) => {
         const vs = d.variaciones ?? [];
         return (
-          <div key={d.id || k} className={`pk-tarjeta${d.activa ? "" : " pk-apagada"}`}>
+          <div key={d.id || k} className={`pk-tarjeta${d.activa ? "" : " pk-apagada"}${k === activo ? " pk-activa" : ""}`} onFocus={() => setActivo(k)} onClick={() => setActivo(k)}>
             <div className="pk-cabeza">
               <span className={`pk-chip${d.activa ? "" : " pk-chip-gris"}`}>{d.activa ? "Activa" : "En pausa"}</span>
               {d.palabra && <b>«{d.palabra}»</b>}
@@ -109,16 +114,32 @@ export default function Palabras({ subida = null, Titulo = "h1", api = "/admin/a
             <div className="pk-opciones">
               <label className="pk-check"><input type="checkbox" checked={d.pedir_seguir} onChange={(e) => cambiar(k, "pedir_seguir", e.target.checked)} /> Pedir que me siga</label>
               <label className="pk-check"><input type="checkbox" checked={d.activa} onChange={(e) => cambiar(k, "activa", e.target.checked)} /> Activa</label>
-              <button type="button" className="pk-quitar" onClick={() => { setMsg(""); setLista(lista.filter((_, i) => i !== k)); }}>Quitar palabra</button>
+              <button type="button" className="pk-quitar" onClick={(ev) => { ev.stopPropagation(); setMsg(""); setActivo(0); setLista(lista.filter((_, i) => i !== k)); }}>Quitar palabra</button>
             </div>
             {d.pedir_seguir && <Seguir d={d} cambiar={(campo, v) => cambiar(k, campo, v)} />}
           </div>
         );
       })}
       <div className="pk-acciones">
-        <button type="button" className="pk-btn pk-btn-borde" onClick={() => { setMsg(""); setLista([...lista, vacio()]); }}>+ Palabra</button>
+        <button type="button" className="pk-btn pk-btn-borde" onClick={() => { setMsg(""); setActivo(lista.length); setLista([...lista, vacio()]); }}>+ Palabra</button>
         <button type="button" className="pk-btn pk-btn-rojo" disabled={guardando} onClick={guardar}>{guardando ? "Guardando…" : "Guardar"}</button>
       </div>
+      </div>
+      <aside className="pk-vista">
+        <p className="pk-vista-rotulo">Así quedará {lista[activo]?.palabra ? <b>«{lista[activo].palabra}»</b> : null}</p>
+        <Vista d={lista[activo] ?? lista[0]} usuario={usuario} />
+      </aside>
+      </div>
+      {lista.length > 0 && <button type="button" className="pk-ver-vista" onClick={() => setVerVista(true)}>📱 Así quedará</button>}
+      {verVista && (
+        <div className="pk-vista-movil" role="dialog" aria-label="Así quedará" onClick={() => setVerVista(false)}>
+          <div onClick={(ev) => ev.stopPropagation()}>
+            <p className="pk-vista-rotulo">Así quedará {lista[activo]?.palabra ? <b>«{lista[activo].palabra}»</b> : null}</p>
+            <Vista d={lista[activo] ?? lista[0]} usuario={usuario} />
+            <button type="button" className="pk-btn pk-btn-rojo" onClick={() => setVerVista(false)}>Cerrar</button>
+          </div>
+        </div>
+      )}
       {msg && !guardando && <p className="pk-meta">{msg}</p>}
       {aviso && (
         <div role="status" aria-live="polite" className={`pk-aviso${aviso.ok ? "" : " pk-error"}`} onClick={() => setAviso(null)}>
