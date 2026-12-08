@@ -244,3 +244,29 @@ test("pausa: si falla «escribiendo…» igual se envía; sin despues (pruebas v
   assert.equal(await atenderMensaje(b.deps, { tipo: "mensaje", cuenta: "222", usuario: "u9", payload: "OPCION:d3:0" }), "opcion");
   assert.equal(b.llamadas.length, 2);
 });
+
+test("sin respuesta pública: solo va el DM", async () => {
+  const { deps, llamadas } = montar();
+  deps.disparadores = [{ ...curso, responder_publico: false }];
+  assert.equal(await atenderComentario(deps, com("curso")), "enviado");
+  assert.deepEqual(llamadas.map((l) => l[0]), ["privado"]);
+});
+
+test("publicación específica: el comentario de otra publicación no responde", async () => {
+  const { deps, llamadas } = montar();
+  deps.disparadores = [{ ...curso, publicacion: { tipo: "una", id: "m1" } }];
+  assert.equal(await atenderComentario(deps, com("curso", { media: "m2" })), "sin palabra");
+  assert.equal(await atenderComentario(deps, com("curso", { id: "c2", media: "m1" })), "enviado");
+  assert.equal(llamadas.length, 2);
+});
+
+test("mensaje de apertura: el primer DM es la apertura y, al tocar, llega el DM con el link", async () => {
+  const { deps, llamadas } = conEntrega();
+  deps.disparadores = [{ ...mapas, mensaje_dm: "Aquí están 👇", link: "https://a.co/m", entrega: { ...mapas.entrega, apertura: "¡Gracias por comentar! ¿Te los envío?", opciones: [] } }];
+  await atenderComentario(deps, com("mapas"));
+  assert.equal(llamadas.find((l) => l[0] === "privado")[2].text, "¡Gracias por comentar! ¿Te los envío?");
+  await atenderMensaje(deps, { tipo: "mensaje", cuenta: "222", usuario: "u1", payload: "ENTREGA" });
+  const env = llamadas.filter((l) => l[0] === "mensaje").map((l) => l[2]);
+  assert.equal(env[0].attachment.type, "image");
+  assert.deepEqual(env[1], { text: "Aquí están 👇\nhttps://a.co/m" });
+});

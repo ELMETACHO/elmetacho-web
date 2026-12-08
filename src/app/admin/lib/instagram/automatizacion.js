@@ -34,11 +34,11 @@ const sinEnlace = async () => { throw new Error("falta el enlace de archivos (Bl
 export async function atenderComentario({ r, graph, disparadores, fallo, token, ahora = Date.now, azar = Math.random }, a) {
   if (!a.id || !a.usuario || a.usuario === a.cuenta) return "propio";
   if (await pausaVigente(r, a.cuenta, token)) return "pausa";
-  const d = buscarDisparador(a.texto, disparadores);
+  const d = buscarDisparador(a.texto, disparadores, a.media ?? null);
   if (!d || esRespuestaPropia(a.texto, disparadores)) return "sin palabra";
   const nuevo = await r.set(clave(a.cuenta, "respondido", a.id), "1", { condition: "NX", expiration: { type: "EX", value: 8 * DIA_S } });
   if (!nuevo) return "repetido";
-  if (!a.respuestaA) {   // Meta solo deja responder en público comentarios de primer nivel; al resto solo va el DM
+  if (!a.respuestaA && d.responder_publico !== false) {   // Meta solo deja responder en público comentarios de primer nivel; al resto solo va el DM
     try {
       const opciones = respuestasPublicas(d);   // variaciones al azar: así no se repite siempre el mismo texto
       await graph.responderComentario(a.id, opciones[Math.min(opciones.length - 1, Math.floor(azar() * opciones.length))]);
@@ -53,7 +53,7 @@ export async function atenderComentario({ r, graph, disparadores, fallo, token, 
       const [m, solo] = d.pedir_seguir
         ? [conBoton(t.mensaje, t.boton), { text: d.seguir?.mensaje ? `${t.mensaje}
 ${SEGUIR_RESPALDO}` : "Para recibirlo, sígueme y respóndeme cualquier mensaje 👇" }]
-        : [conBoton(d.mensaje_dm, d.entrega.boton, PAYLOAD_ENTREGA), { text: `${d.mensaje_dm}
+        : [conBoton(d.entrega.apertura || d.mensaje_dm, d.entrega.boton, PAYLOAD_ENTREGA), { text: `${d.entrega.apertura || d.mensaje_dm}
 Respóndeme cualquier mensaje y te lo envío 👇` }];
       await anotarDm(r, a.cuenta, ahora, d, "comentario", await privadoConRespaldo(graph, a.cuenta, a.id, m, solo));
     } else {

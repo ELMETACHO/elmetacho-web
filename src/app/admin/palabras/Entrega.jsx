@@ -56,38 +56,20 @@ export function Archivo({ valor, onCambio, carpeta, subida }) {
   );
 }
 
-export default function Entrega({ d, cambiar, carpeta, subida }) {
+const APERTURA_DEF = "¡Gracias por comentar! 🙌 ¿Te lo envío por aquí?";
+
+// parte="apertura": el «Mensaje de apertura» con botón (como el Opening DM de ManyChat) y la pausa.
+// parte="contenido": imagen o video y menú de opciones, que llegan al tocar el botón.
+export default function Entrega({ d, cambiar, carpeta, subida, parte = "apertura" }) {
   const e = d.entrega;
   const poner = (x) => cambiar("entrega", x);
-  if (!e) {
+  if (parte === "contenido") {
+    if (!e) return <p className="pk-ayuda">Para enviar una imagen, un video o un menú de opciones, activa el «Mensaje de apertura con botón».</p>;
+    const ops = e.opciones ?? [];
+    const op = (i, campo, v) => poner({ ...e, opciones: ops.map((o, j) => (j === i ? { ...o, [campo]: v } : o)) });
     return (
-      <div className="pk-entrega pk-entrega-off">
-        <label className="pk-check"><input type="checkbox" checked={false} onChange={() => { poner({ boton: BOTON_ENTREGA, opciones: [] }); if (d.pausa === undefined) cambiar("pausa", 3); }} /> Enviar con botón (imagen, video u opciones)</label>
-        <p className="pk-ayuda">Como en ManyChat: primero le llega tu mensaje con un botón y, al tocarlo, recibe el contenido y un menú.</p>
-      </div>
-    );
-  }
-  const ops = e.opciones ?? [];
-  const op = (i, campo, v) => poner({ ...e, opciones: ops.map((o, j) => (j === i ? { ...o, [campo]: v } : o)) });
-  return (
-    <div className="pk-entrega">
-      <div className="pk-entrega-cabeza">
-        <label className="pk-check"><input type="checkbox" checked onChange={() => poner(undefined)} /> Enviar con botón</label>
-      </div>
-      <ol className="pk-pasos-flujo">
-        <li>Le llega tu <b>Mensaje del DM</b> con el botón.</li>
-        <li>Al tocarlo recibe la imagen o el video{d.link ? " y el link" : ""}.</li>
-        {ops.length > 0 && <li>Después ve el menú: cada opción envía su respuesta y vuelve a mostrar el menú.</li>}
-      </ol>
-      <Campo etiqueta="Texto del botón" contador={<Contador n={(e.boton ?? "").length} max={MAX_TITULO} titulo="Instagram corta los botones de más de 20 caracteres." />}>
-        <input maxLength={MAX_TITULO} className="pk-input" value={e.boton ?? ""} placeholder={BOTON_ENTREGA} onChange={(ev) => poner({ ...e, boton: ev.target.value })} />
-      </Campo>
-      <Campo etiqueta="Pausa entre mensajes">
-        <select className="pk-input" value={d.pausa ?? 0} onChange={(ev) => cambiar("pausa", Number(ev.target.value) || undefined)}>
-          {[0, 2, 3, 5, 8, 10, 15].map((n) => <option key={n} value={n}>{n ? `${n} segundos` : "Sin pausa"}</option>)}
-        </select>
-      </Campo>
-      <p className="pk-ayuda">Entre un mensaje y otro se ve «escribiendo…» durante ese tiempo, para que se sienta como una persona.</p>
+      <div className="pk-bloque">
+        <b className="pk-bloque-titulo">Contenido extra (al tocar el botón)</b>
       <Archivo valor={e.archivo} carpeta={carpeta} subida={subida} onCambio={(a) => { const x = { ...e }; if (a) x.archivo = a; else delete x.archivo; poner(x); }} />
       <div className="pk-campo">
         <span className="pk-etiqueta"><span>Menú de opciones <small>(opcional)</small></span><span className="pk-contador">{ops.length}/{MAX_OPCIONES}</span></span>
@@ -110,6 +92,32 @@ export default function Entrega({ d, cambiar, carpeta, subida }) {
         ))}
         {ops.length < MAX_OPCIONES && <button type="button" className="pk-mas" onClick={() => poner({ ...e, opciones: [...ops, { titulo: "", mensaje: "" }] })}>+ Opción del menú</button>}
       </div>
+      </div>
+    );
+  }
+  if (!e) {
+    return (
+      <div className="pk-bloque pk-bloque-off">
+        <label className="pk-check"><input type="checkbox" checked={false} onChange={() => { poner({ boton: BOTON_ENTREGA, apertura: APERTURA_DEF, opciones: [] }); if (d.pausa === undefined) cambiar("pausa", 3); }} /> Mensaje de apertura con botón</label>
+        <p className="pk-ayuda">Como en ManyChat: primero le llega un mensaje con un botón; al tocarlo recibe el DM con el link y, si quieres, una imagen, un video o un menú.</p>
+      </div>
+    );
+  }
+  return (
+    <div className="pk-bloque">
+      <label className="pk-check"><input type="checkbox" checked onChange={() => poner(undefined)} /> <b>Mensaje de apertura con botón</b></label>
+      <Campo etiqueta="Mensaje de apertura" contador={<Contador n={bytes(e.apertura ?? "")} max={900} titulo="Límite de Instagram: 1000 bytes." />}>
+        <textarea className="pk-input" rows={2} placeholder={APERTURA_DEF} value={e.apertura ?? ""} onChange={(ev) => poner({ ...e, apertura: ev.target.value })} />
+      </Campo>
+      <Campo etiqueta="Texto del botón" contador={<Contador n={(e.boton ?? "").length} max={MAX_TITULO} titulo="Instagram corta los botones de más de 20 caracteres." />}>
+        <input maxLength={MAX_TITULO} className="pk-input" value={e.boton ?? ""} placeholder={BOTON_ENTREGA} onChange={(ev) => poner({ ...e, boton: ev.target.value })} />
+      </Campo>
+      <Campo etiqueta="Pausa entre mensajes">
+        <select className="pk-input" value={d.pausa ?? 0} onChange={(ev) => cambiar("pausa", Number(ev.target.value) || undefined)}>
+          {[0, 2, 3, 5, 8, 10, 15].map((n) => <option key={n} value={n}>{n ? `${n} segundos` : "Sin pausa"}</option>)}
+        </select>
+      </Campo>
+      <p className="pk-ayuda">Entre un mensaje y otro se ve «escribiendo…» durante ese tiempo, para que se sienta como una persona.</p>
     </div>
   );
 }

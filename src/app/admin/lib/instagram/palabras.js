@@ -8,9 +8,29 @@ export const MAX_PAUSA = 15;
 const normal = (s) => String(s ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 const tokens = (s) => (normal(s).match(/[\p{L}\p{N}]+/gu) ?? []).join(" ");
 
-export function buscarDisparador(texto, disparadores) {
+// Varias palabras separadas por coma («precio, precios, presio»): cualquiera dispara la regla.
+export const clavesDe = (palabra) => String(palabra ?? "").split(",").map(tokens).filter(Boolean);
+// Una regla atada a una publicación solo responde comentarios de esa publicación; sin publicación, de todas.
+const enPublicacion = (d, media) => !d.publicacion?.id || d.publicacion.id === media;
+
+// Primero las palabras (la primera activa de la lista gana); si ninguna coincide, «cualquier comentario» (que
+// solo existe atado a una publicación específica).
+export function buscarDisparador(texto, disparadores, media = null) {
   const t = ` ${tokens(texto)} `;
-  return disparadores.find((d) => { const p = tokens(d.palabra); return d.activa && p && t.includes(` ${p} `); }) ?? null;
+  return disparadores.find((d) => d.activa && enPublicacion(d, media) && clavesDe(d.palabra).some((p) => t.includes(` ${p} `)))
+    ?? disparadores.find((d) => d.activa && d.cualquiera && d.publicacion?.id && d.publicacion.id === media && tokens(texto))
+    ?? null;
+}
+
+const ID_MEDIA = /^[A-Za-z0-9_-]{1,40}$/;
+function validarPublicacion(x) {
+  if (!x || x.tipo !== "una") return null;
+  const id = typeof x.id === "string" ? x.id.trim() : "";
+  if (!ID_MEDIA.test(id)) return undefined;
+  const pub = { tipo: "una", id };
+  const permalink = typeof x.permalink === "string" ? x.permalink.trim().slice(0, 300) : "";
+  if (permalink.startsWith("https://www.instagram.com/")) pub.permalink = permalink;
+  return pub;
 }
 
 // Respuestas públicas posibles: la principal y hasta 2 variaciones; en cada comentario se elige una al azar.
@@ -46,7 +66,7 @@ export function validarDisparadores(lista, nuevoId, { prefijo = null } = {}) {
     const n = `#${k + 1}`;
     const d = {
       id: texto(x?.id, 40) || nuevoId(),
-      palabra: texto(x?.palabra, 40),
+      palabra: texto(x?.palabra, 120),
       respuesta_publica: texto(x?.respuesta_publica, 300),
       mensaje_dm: texto(x?.mensaje_dm, 900),
       link: texto(x?.link, 500),
@@ -58,10 +78,22 @@ export function validarDisparadores(lista, nuevoId, { prefijo = null } = {}) {
     if (pausa > 0) d.pausa = pausa;
     const variaciones = limpiarVariaciones(x?.variaciones, d.respuesta_publica);
     if (variaciones.length) d.variaciones = variaciones;
-    if (!tokens(d.palabra)) errores.push(`${n}: falta la palabra clave.`);
-    else if (vistas.has(tokens(d.palabra))) errores.push(`${n}: palabra repetida («${d.palabra}»).`);
-    vistas.add(tokens(d.palabra));
-    if (!d.respuesta_publica || !d.mensaje_dm) errores.push(`${n}: faltan la respuesta pública o el mensaje del DM.`);
+    // Dónde: una publicación específica (o todas si no hay). Qué: palabras o «cualquier comentario».
+    const pub = validarPublicacion(x?.publicacion);
+    if (pub === undefined) errores.push(`${n}: la publicación elegida no es válida.`);
+    else if (pub) d.publicacion = pub;
+    if (x?.cualquiera) {
+      if (d.publicacion) d.cualquiera = true;
+      else errores.push(`${n}: «cualquier comentario» solo se puede con una publicación específica.`);
+    }
+    const claves = clavesDe(d.palabra);
+    if (!claves.length && !d.cualquiera) errores.push(`${n}: falta la palabra clave.`);
+    const repetida = claves.find((c) => vistas.has(c));
+    if (repetida) errores.push(`${n}: palabra repetida («${repetida}»).`);
+    claves.forEach((c) => vistas.add(c));
+    if (x?.responder_publico === false) d.responder_publico = false;
+    if (d.responder_publico !== false && !d.respuesta_publica) errores.push(`${n}: falta la respuesta pública (o apágala).`);
+    if (!d.mensaje_dm) errores.push(`${n}: falta el mensaje del DM.`);
     if (d.pedir_seguir && x?.seguir) {
       const v = validarSeguir(x.seguir);
       v.errores.forEach((e) => errores.push(`${n}: ${e}`));

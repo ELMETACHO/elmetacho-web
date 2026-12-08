@@ -103,3 +103,41 @@ test("pausa entre mensajes: 0 a 15 segundos; fuera de rango se ajusta y 0 no se 
   assert.equal(v(0), undefined);
   assert.equal(v("hola"), undefined);
 });
+
+test("varias palabras separadas por coma: cualquiera dispara; no se repiten entre reglas", () => {
+  const lista = [d("precio, precios, presio")];
+  assert.equal(buscarDisparador("cuál es el PRESIO?", lista)?.id, "precio, precios, presio");
+  assert.equal(buscarDisparador("precios porfa", lista)?.id, "precio, precios, presio");
+  assert.equal(buscarDisparador("hola", lista), null);
+  const v = validarDisparadores([
+    { palabra: "precio, precios", respuesta_publica: "x", mensaje_dm: "x", link: "https://a.co" },
+    { palabra: "valor, PRECIOS", respuesta_publica: "x", mensaje_dm: "x", link: "https://a.co" },
+  ], () => "x");
+  assert.match(v.errores.join(" "), /repetida/);
+});
+
+test("publicación: una regla atada a una publicación solo responde ahí; sin publicación, en todas", () => {
+  const lista = [d("mapas", { id: "solo", publicacion: { tipo: "una", id: "m1" } }), d("guia")];
+  assert.equal(buscarDisparador("mapas", lista, "m1")?.id, "solo");
+  assert.equal(buscarDisparador("mapas", lista, "m2"), null);
+  assert.equal(buscarDisparador("guia", lista, "m2")?.id, "guia");
+});
+
+test("cualquier comentario: solo con publicación específica y después de las palabras", () => {
+  const lista = [d("", { id: "todo", cualquiera: true, publicacion: { tipo: "una", id: "m1" } }), d("precio")];
+  assert.equal(buscarDisparador("me encanta", lista, "m1")?.id, "todo");
+  assert.equal(buscarDisparador("precio", lista, "m1")?.id, "precio");   // la palabra gana aunque esté después
+  assert.equal(buscarDisparador("me encanta", lista, "m2"), null);
+  const base = { respuesta_publica: "x", mensaje_dm: "x", link: "https://a.co" };
+  assert.match(validarDisparadores([{ ...base, palabra: "", cualquiera: true }], () => "x").errores.join(" "), /publicación específica/);
+  const ok = validarDisparadores([{ ...base, palabra: "", cualquiera: true, publicacion: { tipo: "una", id: "m1", permalink: "https://www.instagram.com/p/x/" } }], () => "x");
+  assert.deepEqual(ok.errores, []);
+  assert.deepEqual(ok.disparadores[0].publicacion, { tipo: "una", id: "m1", permalink: "https://www.instagram.com/p/x/" });
+});
+
+test("respuesta pública opcional: apagada no exige texto", () => {
+  const v = validarDisparadores([{ palabra: "p", responder_publico: false, respuesta_publica: "", mensaje_dm: "m", link: "https://a.co" }], () => "x");
+  assert.deepEqual(v.errores, []);
+  assert.equal(v.disparadores[0].responder_publico, false);
+  assert.match(validarDisparadores([{ palabra: "p", respuesta_publica: "", mensaje_dm: "m", link: "https://a.co" }], () => "x").errores.join(" "), /respuesta pública/);
+});

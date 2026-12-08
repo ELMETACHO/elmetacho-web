@@ -28,11 +28,12 @@ function Conversacion({ d }) {
   }
   if (e) {
     if (!d.pedir_seguir) {
-      pasos.push(<Burbuja key="m">{d.mensaje_dm || "Tu mensaje del DM"}</Burbuja>, <Chips key="mc" titulos={[e.boton || BOTON_ENTREGA]} tocado={0} />, <Burbuja key="mt" yo>{e.boton || BOTON_ENTREGA}</Burbuja>);
+      pasos.push(<Burbuja key="m">{e.apertura || d.mensaje_dm || "Tu mensaje de apertura"}</Burbuja>, <Chips key="mc" titulos={[e.boton || BOTON_ENTREGA]} tocado={0} />, <Burbuja key="mt" yo>{e.boton || BOTON_ENTREGA}</Burbuja>);
     }
     const tras = [];
     if (e.archivo) tras.push(<Archivo key="a" a={e.archivo} />);
-    if (d.link) tras.push(<Link key="l" url={d.link} />);
+    if (e.apertura && (d.mensaje_dm || d.link)) tras.push(<Burbuja key="l">{d.mensaje_dm}{d.mensaje_dm && d.link && <br />}{d.link && <span className="vp-link">{d.link}</span>}</Burbuja>);
+    else if (d.link) tras.push(<Link key="l" url={d.link} />);
     tras.forEach((x, i) => { if (i) pasos.push(<Escribiendo key={`e${i}`} s={p} />); pasos.push(x); });
     if (ops.length) {
       if (tras.length) pasos.push(<Escribiendo key="eq" s={p} />);
@@ -47,17 +48,20 @@ function Conversacion({ d }) {
   return pasos;
 }
 
-export default function Vista({ d, usuario = "tumarca" }) {
+export default function Vista({ d, usuario = "tumarca", miniatura = null }) {
   if (!d) return null;
-  const respuestas = [d.respuesta_publica, ...(d.variaciones ?? [])].filter(Boolean);
+  const respuestas = d.responder_publico === false ? [] : [d.respuesta_publica, ...(d.variaciones ?? [])].filter(Boolean);
+  const palabra = d.palabra?.split(",")[0]?.trim();
   return (
     <div className="vp-telefono" aria-label="Vista previa de cómo quedará">
       <div className="vp-pantalla">
         <div className="vp-seccion">
-          <small className="vp-rotulo">Comentarios de tu publicación</small>
-          <div className="vp-com"><i>👤</i><p><b>cliente</b> quiero {d.palabra ? <mark>{d.palabra}</mark> : "tu palabra"} 🙏</p></div>
-          <div className="vp-com vp-resp"><i className="vp-avatar">{usuario[0]?.toUpperCase()}</i><p><b>{usuario}</b> {respuestas[0] || "Tu respuesta pública"}</p></div>
+          <small className="vp-rotulo">{d.publicacion ? "Comentarios de la publicación elegida" : "Comentarios de cualquier publicación"}</small>
+          {d.publicacion && <div className="vp-post">{(miniatura || d.publicacion.miniatura) ? <img src={miniatura || d.publicacion.miniatura} alt="" /> : <span>📷</span>}</div>}
+          <div className="vp-com"><i>👤</i><p><b>cliente</b> {d.cualquiera ? "¡Me encanta! 😍" : <>quiero {palabra ? <mark>{palabra}</mark> : "tu palabra"} 🙏</>}</p></div>
+          {respuestas.length > 0 && <div className="vp-com vp-resp"><i className="vp-avatar">{usuario[0]?.toUpperCase()}</i><p><b>{usuario}</b> {respuestas[0]}</p></div>}
           {respuestas.length > 1 && <Nota>Se elige al azar entre {respuestas.length} respuestas.</Nota>}
+          {d.responder_publico === false && <Nota>Sin respuesta pública: solo le llega el DM.</Nota>}
         </div>
         <div className="vp-seccion vp-chat">
           <div className="vp-cabeza"><i className="vp-avatar">{usuario[0]?.toUpperCase()}</i><b>{usuario}</b></div>

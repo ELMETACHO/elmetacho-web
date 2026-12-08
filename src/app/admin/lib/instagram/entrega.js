@@ -48,6 +48,9 @@ function validarLink(v, donde, errores) {
 export function validarEntrega(x, prefijo) {
   const errores = [];
   const entrega = { boton: texto(x?.boton, MAX_TITULO) || BOTON_ENTREGA };
+  // Mensaje de apertura (como el «Opening DM» de ManyChat): el primer DM, con el botón. Sin él se usa el mensaje del DM.
+  const apertura = texto(x?.apertura, 900);
+  if (apertura) entrega.apertura = apertura;
   const archivo = validarArchivo(x?.archivo, prefijo, "Contenido", errores);
   if (archivo) entrega.archivo = archivo;
   const lista = Array.isArray(x?.opciones) ? x.opciones : [];
@@ -89,7 +92,9 @@ export function leerOpcion(payload) {
 export async function mensajesEntrega(d, enlace) {
   const ms = [];
   if (d.entrega?.archivo) ms.push(await adjunto(d.entrega.archivo, enlace));
-  if (d.link) ms.push({ text: d.link });
+  // Con apertura, al tocar el botón llega el «DM con el link» completo; sin ella (reglas viejas) solo el link.
+  const t = d.entrega?.apertura ? [d.mensaje_dm, d.link].filter(Boolean).join("\n") : d.link;
+  if (t) ms.push({ text: t });
   const menu = menuOpciones(d);
   if (menu) ms.push(menu);
   return ms;
