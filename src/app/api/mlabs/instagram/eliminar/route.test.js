@@ -64,7 +64,7 @@ test("eliminar con asid desconocido: 200 con url y confirmation_code, sin borrar
   assert.equal(res.status, 200);
   const j = await res.json();
   assert.match(j.confirmation_code, /^[0-9a-f]{16}$/);
-  assert.equal(j.url, `https://mlabs.elmetacho.com/eliminar-datos?codigo=${j.confirmation_code}`);
+  assert.equal(j.url, `https://dmatico.com/eliminar-datos?codigo=${j.confirmation_code}`);
   assert.equal(comandos.some((c) => c === "DEL" || c === "SET"), false);
 });
 

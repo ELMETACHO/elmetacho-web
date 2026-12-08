@@ -25,7 +25,7 @@ export async function generateMetadata({ params }) {
   const { slug } = await params;
   const p = productoPorSlug(slug);
   if (!p) return {};
-  return { title: { absolute: `${p.nombre} · MetachoLABS` }, description: p.promesa, alternates: { canonical: `https://mlabs.elmetacho.com/productos/${slug}` } };
+  return { title: { absolute: `${p.nombre} · MetachoLABS` }, description: p.promesa, alternates: { canonical: `https://elmetacho.com/productos/${slug}` } };
 }
 
 function Lista({ titulo, items }) {

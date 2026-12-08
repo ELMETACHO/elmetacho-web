@@ -6,15 +6,15 @@ export const revalidate = 300;
 
 export async function GET() {
   const { guias } = await contenidoGuias();
-  const base = "https://mlabs.elmetacho.com";
-  const txt = `# MLABS
+  const base = "https://elmetacho.com";
+  const txt = `# El Metacho
 
-> MLABS es la agencia de El Metacho (EL METACHO S.A.S., Bogotá, Colombia). Monta para marcas y negocios de Latinoamérica sistemas de IA: videos animados todos los días, edición de video a cámara, respuestas automáticas por DM en Instagram y fidelización por WhatsApp.
+> El Metacho (EL METACHO S.A.S., Bogotá, Colombia): cursos, herramientas y recursos gratis para usar la IA (Claude, ChatGPT, Gemini y más) en tu contenido y tu negocio. La automatización de DMs de Instagram es DMático (https://dmatico.com).
 
 Contacto: WhatsApp +57 320 264 6716 · contacto@elmetacho.com
 
 ## Páginas
-- [Inicio](${base}/): guías gratis, productos y servicios de la agencia
+- [Inicio](${base}/): cursos, herramientas y recursos gratis
 - [Guías gratis](${base}/recursos): material de los videos de Metacho Labs
 - [Novedades de IA](${base}/novedades): lo nuevo de la semana, con fuente oficial
 

@@ -16,9 +16,9 @@ export async function generateMetadata({ params }) {
   const p = publicoPorSlug(publico);
   if (!p) return {};
   return {
-    title: { absolute: `${p.titulo} · MLABS` },
+    title: { absolute: `${p.titulo} · El Metacho` },
     description: p.intro,
-    alternates: { canonical: `https://mlabs.elmetacho.com/para/${publico}` },
+    alternates: { canonical: `https://elmetacho.com/para/${publico}` },
   };
 }
 

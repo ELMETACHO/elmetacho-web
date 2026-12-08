@@ -14,11 +14,11 @@ export const metadata = {
   openGraph: {
     type: "website",
     locale: "es_CO",
-    siteName: "MLABS by El Metacho",   // sin title: Next usa el título de cada página
+    siteName: "El Metacho",   // sin title: Next usa el título de cada página
     description,
-    images: [{ url: "https://mlabs.elmetacho.com/videos/gps.jpg", width: 540, height: 960, alt: "MLABS by El Metacho" }],
+    images: [{ url: "https://elmetacho.com/videos/gps.jpg", width: 540, height: 960, alt: "El Metacho" }],
   },
-  twitter: { card: "summary_large_image", description, images: ["https://mlabs.elmetacho.com/videos/gps.jpg"] },
+  twitter: { card: "summary_large_image", description, images: ["https://elmetacho.com/videos/gps.jpg"] },
 };
 
 export default function MlabsLayout({ children }) {

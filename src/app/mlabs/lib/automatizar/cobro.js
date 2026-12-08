@@ -1,11 +1,12 @@
 // cobro.js — activar (Mercado Pago o código de acceso para Meta), avisos de Mercado Pago y cancelar (spec 2026-10-26 §2 y §5).
+import { DMATICO_APP } from "../sitios.js";
 import { avisarSeguro } from "../../../admin/lib/instagram/estado.js";
 import { iguales } from "../../../admin/lib/sesion.js";
 import { aplicarCobro, aplicarSuscripcion } from "./mercadopago.js";
 import { guardarMarca, guardarSuscripcion, leerMarca, leerSuscripcion } from "./marcas.js";
 
 const CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const BACK = "https://mlabs.elmetacho.com/panel";
+const BACK = `${DMATICO_APP}/panel`;
 // Una vez que la suscripción fijó días gratis, la marca recuerda que ya los usó.
 const conGratis = (marca, susc) => (susc?.fin_gratis > 0 ? { ...marca, uso_gratis: true } : marca);
 

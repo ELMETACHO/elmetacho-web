@@ -2,8 +2,8 @@ import { MlabsHeader, MlabsFooter } from "../MlabsMarco";
 import PagarCliente from "./PagarCliente";
 
 export const metadata = {
-  title: { absolute: "Pagar · MLABS" },
-  description: "Paga tu servicio de MLABS con tarjeta nacional o internacional, PSE o billeteras.",
+  title: { absolute: "Pagar · El Metacho" },
+  description: "Paga tu servicio de El Metacho con tarjeta nacional o internacional, PSE o billeteras.",
   robots: { index: false },
 };
 

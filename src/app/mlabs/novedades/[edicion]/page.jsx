@@ -16,9 +16,9 @@ export async function generateMetadata({ params }) {
   if (!e) return {};
   const actual = edicionesRecientes[0]?.slug === e.slug;
   return {
-    title: { absolute: `Novedades de IA · ${e.titulo} · MLABS by El Metacho` },
+    title: { absolute: `Novedades de IA · ${e.titulo} · El Metacho` },
     description: e.intro,
-    alternates: { canonical: actual ? "https://mlabs.elmetacho.com/novedades" : `https://mlabs.elmetacho.com/novedades/${e.slug}` },
+    alternates: { canonical: actual ? "https://elmetacho.com/novedades" : `https://elmetacho.com/novedades/${e.slug}` },
   };
 }
 

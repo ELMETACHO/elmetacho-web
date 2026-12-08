@@ -11,9 +11,9 @@ import { formatoMoneda, modoTienda, monedaPara, sePuedeComprar, COOKIE_MONEDA } 
 
 export const dynamic = "force-dynamic";
 export const metadata = {
-  title: { absolute: `${AHORRA.nombre}: tu PDF a texto limpio para Claude, ChatGPT, Gemini y más · MLABS` },
+  title: { absolute: `${AHORRA.nombre}: tu PDF a texto limpio para Claude, ChatGPT, Gemini y más · El Metacho` },
   description: `${AHORRA.frase}. PDF, Word, Excel, PowerPoint o HTML a Markdown limpio. 3 archivos gratis.`,
-  alternates: { canonical: "https://mlabs.elmetacho.com/ahorra" },
+  alternates: { canonical: "https://elmetacho.com/ahorra" },
 };
 
 const preguntas = [

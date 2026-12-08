@@ -2,7 +2,9 @@
 import * as instagram from "./instagram.js";
 import * as mercadopago from "./mercadopago.js";
 
-export const REDIRECT = "https://mlabs.elmetacho.com/api/mlabs/instagram/vuelta";
+import { DMATICO_APP } from "../sitios.js";
+
+export const REDIRECT = `${DMATICO_APP}/api/mlabs/instagram/vuelta`;
 export const ig = (env = process.env) => ({
   canjearCodigo: ({ code }) => instagram.canjearCodigo({ code, clientId: env.IG_APP_ID, secreto: env.IG_APP_SECRET, redirectUri: REDIRECT }),
   tokenLargo: ({ token }) => instagram.tokenLargo({ token, secreto: env.IG_APP_SECRET }),

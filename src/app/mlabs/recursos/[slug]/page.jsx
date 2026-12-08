@@ -27,7 +27,7 @@ export async function generateMetadata({ params }) {
   return {
     title: { absolute: `${g.titulo} · MetachoLABS` },
     description: g.resumen,
-    alternates: { canonical: `https://mlabs.elmetacho.com/recursos/${slug}` },
+    alternates: { canonical: `https://elmetacho.com/recursos/${slug}` },
     openGraph: { type: "article", locale: "es_CO", siteName: "MetachoLABS", title: g.titulo, description: g.resumen, images: [{ url: "/images/labs/heroe.webp" }] },
   };
 }

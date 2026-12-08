@@ -3,10 +3,13 @@
 import { erroresRecurso, palabraOcupada } from "./esquema.js";
 import { validarDisparadores } from "../../../admin/lib/instagram/palabras.js";
 import { normalizar } from "../texto.js";
+import { ACADEMIA, VIEJO } from "../sitios.js";
 
 // Candado: las reglas de recursos solo van a @metacholabs.
 export const CUENTA_LABS = "17841480070378472";
-export const BASE = "https://mlabs.elmetacho.com";
+// Los links nuevos salen con el dominio de la academia; los viejos de mlabs.elmetacho.com siguen sirviendo (redirección 301).
+export const BASE = ACADEMIA;
+const BASES_VALIDAS = [ACADEMIA, VIEJO];
 export const enlaceRecurso = (slug) => `${BASE}/recursos/${slug}`;
 
 const tok = (s) => normalizar(s).replace(/[^\p{L}\p{N}]+/gu, " ").trim();
@@ -80,7 +83,7 @@ export async function guardarPalabra(cuerpo, { almacen, nuevoId }) {
   const palabra = String(cuerpo?.palabra ?? "").trim();
   const link = String(cuerpo?.link ?? "");
   if (!palabra) return { status: 400, body: { error: "Falta la palabra." } };
-  if (!link.startsWith(`${BASE}/`)) return { status: 400, body: { error: `El link debe ser una página de ${BASE}.` } };
+  if (!BASES_VALIDAS.some((b) => link.startsWith(`${b}/`))) return { status: 400, body: { error: `El link debe ser una página de ${BASE}.` } };
   const actuales = await almacen.leerDisparadores(cuenta);
   const v = validarDisparadores(reglaConLink(actuales, { palabra, link, titulo: palabra }, cuerpo.regla ?? {}, nuevoId), nuevoId);
   if (v.errores.length) return { status: 400, body: { error: v.errores.join(" ") } };

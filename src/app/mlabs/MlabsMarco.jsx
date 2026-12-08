@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { MLABS_WHATSAPP } from "./enlaces.js";
+import { CORREO_MARCAS, DMATICO_PUBLICO } from "./lib/sitios.js";
 
 // Marco común de MetachoLABS (rediseño «academia», rama pruebas): oferta arriba, menú blanco fijo y pie oscuro.
 // Los enlaces internos son relativos a la raíz del subdominio ("/", "/recursos"), que next.config.mjs reescribe a /mlabs/…
@@ -50,14 +51,14 @@ export function MlabsFooter() {
           </div>
           <div>
             <h4>Compañía</h4>
-            <Link href="/automatizar">Automatizar DMs</Link>
-            <Link href="/terminos">Términos</Link>
+            <a href={DMATICO_PUBLICO}>DMático: automatiza tus DMs</a>
+            <a href={`mailto:${CORREO_MARCAS}`}>Marcas: {CORREO_MARCAS}</a>
             <Link href="/privacidad">Privacidad</Link>
             <Link href="/retracto">Retracto</Link>
-            <Link href="/eliminar-datos">Eliminar mis datos</Link>
+            <a href={`${DMATICO_PUBLICO}/eliminar-datos`}>Eliminar mis datos</a>
           </div>
         </div>
-        <p className="l-legal">© {new Date().getFullYear()} MetachoLABS · EL METACHO S.A.S., NIT 901.938.947-4, Bogotá D.C., Colombia</p>
+        <p className="l-legal">© {new Date().getFullYear()} El Metacho · EL METACHO S.A.S., NIT 901.938.947-4, Bogotá D.C., Colombia</p>
       </div>
     </footer>
   );
