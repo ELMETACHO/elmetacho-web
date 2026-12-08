@@ -26,7 +26,7 @@ export default function Privacidad() {
       <section className="papel-cuad min-h-[80svh] px-4 pb-16 pt-24 sm:px-8 sm:pt-28">
         <div className="mx-auto max-w-2xl">
           <h1 className="titular-ancho text-5xl sm:text-6xl">Privacidad</h1>
-          <p className="mt-4 text-sm text-gris">Última actualización: 7 de diciembre de 2026</p>
+          <p className="mt-4 text-sm text-gris">Última actualización: 8 de diciembre de 2026</p>
 
           <Seccion titulo="1. Quién responde">
             <p>
@@ -69,6 +69,12 @@ export default function Privacidad() {
             <p>
               Los usamos solo para responder, en tu nombre, los comentarios de tu cuenta que traen una de
               tus palabras clave, y para cobrar y gestionar tu suscripción. Nunca los vendemos.
+            </p>
+            <p>
+              <strong className="text-black">Imágenes y videos de tus mensajes:</strong> si subes imágenes o
+              videos para tus DMs, los guardamos de forma privada (Vercel Blob, sin enlace público) solo para
+              enviarlos por ti. Instagram los recibe con un enlace temporal que vence en 1 hora. Los borramos
+              cuando desconectas tu cuenta o cuando Meta nos pide borrar tus datos.
             </p>
             <p>
               <strong className="text-black">De quien comenta en tu cuenta</strong> guardamos únicamente su
@@ -138,7 +144,9 @@ export default function Privacidad() {
               account id and subscription id; we do not add commenter data to them). Brands that connect their own Instagram account
               to DMático: we store the Instagram id and username, an encrypted access token, keywords, the
               Mercado Pago email and the subscription status, only to run and bill the service, and never
-              sell them. Payments are processed by Mercado Pago; we never see card data. Everything is
+              sell them. If the brand uploads images or videos for its DMs, we store them privately (Vercel Blob, no public
+              link) only to send them on its behalf; Instagram receives them through a temporary link that expires
+              in 1 hour, and they are deleted when the brand disconnects or when Meta asks us to delete its data. Payments are processed by Mercado Pago; we never see card data. Everything is
               deleted when the brand taps «Desconectar», removes the app permission in Instagram, or 30
               days after Instagram stops granting access if the brand does not reconnect. Rights under Colombian Law 1581 of 2012. To
               request deletion, see the data deletion page at /eliminar-datos or email
