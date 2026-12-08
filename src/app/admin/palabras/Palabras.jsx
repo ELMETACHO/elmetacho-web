@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import "./palabras.css";
 
 const vacio = () => ({ palabra: "", respuesta_publica: "¡Enviado! Revisa tu DM 📩", mensaje_dm: "", link: "", pedir_seguir: false, activa: true });
 
@@ -7,15 +8,18 @@ const vacio = () => ({ palabra: "", respuesta_publica: "¡Enviado! Revisa tu DM 
 // palabra y respuesta pública son límites propios. Tildes y emojis ocupan más de un byte.
 const LIM = { palabra: 40, respuesta: 300, dm: 1000 };
 const bytes = (s) => new TextEncoder().encode(s ?? "").length;
-const bytesDm = (d) => bytes(`${d.mensaje_dm}
-${d.link}`);
+const bytesDm = (d) => bytes(`${d.mensaje_dm}\n${d.link}`);
 function Contador({ n, max, titulo }) {
   const cerca = n > max * 0.9;
-  return <span title={titulo} className={`float-right text-xs tabular-nums ${n > max ? "font-bold text-red-700" : cerca ? "text-amber-700" : "opacity-50"}`}>{n}/{max}</span>;
+  return <span title={titulo} className={`pk-contador${n > max ? " pk-pasado" : cerca ? " pk-cerca" : ""}`}>{n}/{max}</span>;
 }
 
 const ERROR_CARGA = "No se pudo cargar (¿venció la sesión o falló el servidor?)";
 const ERROR_GUARDAR = "No se pudo guardar (¿venció la sesión o falló el servidor?)";
+
+function Campo({ etiqueta, contador, children }) {
+  return <label className="pk-campo"><span className="pk-etiqueta"><span>{etiqueta}</span>{contador}</span>{children}</label>;
+}
 
 export default function Palabras({ Titulo = "h1", api = "/admin/api/palabras", titulo = "Palabras clave · metacholabs", volver = { href: "/admin", texto: "← Admin" }, avisoPausa = "En pausa: el token no sirve o falta. Pega uno nuevo en Vercel (IG_TOKEN_LABS)." }) {
   const [lista, setLista] = useState(null);
@@ -57,48 +61,61 @@ export default function Palabras({ Titulo = "h1", api = "/admin/api/palabras", t
     const t = setTimeout(() => setAviso(null), 3500);
     return () => clearTimeout(t);
   }, [aviso]);
-  if (!lista) return <p>{msg || "Cargando…"}</p>;
+  if (!lista) return <p className="pk-meta">{msg || "Cargando…"}</p>;
+  const guardando = msg === "Guardando…";
   return (
-    <section>
-      {volver && <a href={volver.href} className="text-sm underline">{volver.texto}</a>}
-      <Titulo className="mt-2 text-2xl font-black">{titulo}</Titulo>
-      {pausa && avisoPausa && <p className="mt-2 rounded bg-red-100 p-2 text-sm text-red-800">{avisoPausa}</p>}
-      <p className="mt-1 text-sm opacity-70">Si un comentario contiene la palabra (sin importar mayúsculas ni tildes), se responde en público y le llega el DM con el link. La primera de la lista gana.</p>
-      {lista.map((d, k) => (
-        <div key={d.id || k} className="mt-4 space-y-2 rounded-lg border p-3 text-sm">
-          <label className="block">Palabra <Contador n={d.palabra.length} max={LIM.palabra} /><input maxLength={LIM.palabra} className="w-full rounded border p-1" value={d.palabra} onChange={(e) => cambiar(k, "palabra", e.target.value)} /></label>
-          <label className="block">Respuesta en el comentario <Contador n={d.respuesta_publica.length} max={LIM.respuesta} /><input maxLength={LIM.respuesta} className="w-full rounded border p-1" value={d.respuesta_publica} onChange={(e) => cambiar(k, "respuesta_publica", e.target.value)} /></label>
-          {(d.variaciones ?? []).map((v, j) => (
-            <label key={j} className="block">Variación {j + 2} de la respuesta (opcional) <Contador n={v.length} max={LIM.respuesta} />
-              <span className="flex gap-2">
-                <input maxLength={LIM.respuesta} className="w-full rounded border p-1" value={v} onChange={(e) => variar(k, (vs) => vs.map((x, i) => (i === j ? e.target.value : x)))} />
-                <button type="button" className="text-red-700 underline" onClick={() => variar(k, (vs) => vs.filter((_, i) => i !== j))}>Quitar</button>
-              </span>
-            </label>
-          ))}
-          {(d.variaciones ?? []).length < 2 && (
-            <button type="button" className="underline" onClick={() => variar(k, (vs) => [...vs, ""])}>+ Variación de la respuesta</button>
-          )}
-          {(d.variaciones ?? []).length > 0 && <p className="opacity-70">Cada comentario recibe una de las respuestas al azar.</p>}
-          <label className="block">Mensaje del DM <Contador n={bytesDm(d)} max={LIM.dm} titulo="Límite de Instagram para el mensaje con el link. Tildes y emojis cuentan más de uno." /><textarea className="w-full rounded border p-1" rows={3} value={d.mensaje_dm} onChange={(e) => cambiar(k, "mensaje_dm", e.target.value)} /></label>
-          <label className="block">Link <input className="w-full rounded border p-1" value={d.link} onChange={(e) => cambiar(k, "link", e.target.value)} /></label>
-          <label className="mr-4"><input type="checkbox" checked={d.pedir_seguir} onChange={(e) => cambiar(k, "pedir_seguir", e.target.checked)} /> Pedir que me siga</label>
-          <label className="mr-4"><input type="checkbox" checked={d.activa} onChange={(e) => cambiar(k, "activa", e.target.checked)} /> Activa</label>
-          <button className="text-red-700 underline" onClick={() => { setMsg(""); setLista(lista.filter((_, i) => i !== k)); }}>Quitar</button>
-        </div>
-      ))}
-      <div className="mt-4 flex gap-3">
-        <button className="rounded border px-3 py-1" onClick={() => { setMsg(""); setLista([...lista, vacio()]); }}>+ Palabra</button>
-        <button className="rounded bg-black px-3 py-1 text-white disabled:opacity-60" disabled={msg === "Guardando…"} onClick={guardar}>{msg === "Guardando…" ? "Guardando…" : "Guardar"}</button>
+    <section className="pk">
+      {volver && <a href={volver.href} className="pk-meta">{volver.texto}</a>}
+      <Titulo className="pk-titulo">{titulo}</Titulo>
+      {pausa && avisoPausa && <p className="pk-alerta">{avisoPausa}</p>}
+      <p className="pk-intro">Cuando alguien comenta tu palabra (sin importar mayúsculas ni tildes), le respondemos en público y le llega tu DM con el link. Si un comentario trae varias, gana la primera de la lista.</p>
+      {lista.map((d, k) => {
+        const vs = d.variaciones ?? [];
+        return (
+          <div key={d.id || k} className={`pk-tarjeta${d.activa ? "" : " pk-apagada"}`}>
+            <div className="pk-cabeza">
+              <span className={`pk-chip${d.activa ? "" : " pk-chip-gris"}`}>{d.activa ? "Activa" : "En pausa"}</span>
+              {d.palabra && <b>«{d.palabra}»</b>}
+            </div>
+            <Campo etiqueta="Palabra clave" contador={<Contador n={d.palabra.length} max={LIM.palabra} />}>
+              <input maxLength={LIM.palabra} className="pk-input" placeholder="precio" value={d.palabra} onChange={(e) => cambiar(k, "palabra", e.target.value)} />
+            </Campo>
+            <Campo etiqueta="Respuesta en el comentario" contador={<Contador n={d.respuesta_publica.length} max={LIM.respuesta} />}>
+              <input maxLength={LIM.respuesta} className="pk-input" value={d.respuesta_publica} onChange={(e) => cambiar(k, "respuesta_publica", e.target.value)} />
+            </Campo>
+            {vs.map((v, j) => (
+              <Campo key={j} etiqueta={<>Variación {j + 2} <small>(opcional)</small></>} contador={<Contador n={v.length} max={LIM.respuesta} />}>
+                <span className="pk-fila">
+                  <input maxLength={LIM.respuesta} className="pk-input" value={v} onChange={(e) => variar(k, (xs) => xs.map((x, i) => (i === j ? e.target.value : x)))} />
+                  <button type="button" className="pk-quitar" onClick={() => variar(k, (xs) => xs.filter((_, i) => i !== j))}>Quitar</button>
+                </span>
+              </Campo>
+            ))}
+            {vs.length < 2 && <button type="button" className="pk-mas" onClick={() => variar(k, (xs) => [...xs, ""])}>+ Variación de la respuesta</button>}
+            {vs.length > 0 && <p className="pk-ayuda">Cada comentario recibe una de las respuestas al azar.</p>}
+            <Campo etiqueta="Mensaje del DM" contador={<Contador n={bytesDm(d)} max={LIM.dm} titulo="Límite de Instagram para el mensaje con el link. Tildes y emojis cuentan más de uno." />}>
+              <textarea className="pk-input" rows={3} value={d.mensaje_dm} onChange={(e) => cambiar(k, "mensaje_dm", e.target.value)} />
+            </Campo>
+            <Campo etiqueta="Link">
+              <input className="pk-input" inputMode="url" placeholder="https://" value={d.link} onChange={(e) => cambiar(k, "link", e.target.value)} />
+            </Campo>
+            <div className="pk-opciones">
+              <label className="pk-check"><input type="checkbox" checked={d.pedir_seguir} onChange={(e) => cambiar(k, "pedir_seguir", e.target.checked)} /> Pedir que me siga</label>
+              <label className="pk-check"><input type="checkbox" checked={d.activa} onChange={(e) => cambiar(k, "activa", e.target.checked)} /> Activa</label>
+              <button type="button" className="pk-quitar" onClick={() => { setMsg(""); setLista(lista.filter((_, i) => i !== k)); }}>Quitar palabra</button>
+            </div>
+          </div>
+        );
+      })}
+      <div className="pk-acciones">
+        <button type="button" className="pk-btn pk-btn-borde" onClick={() => { setMsg(""); setLista([...lista, vacio()]); }}>+ Palabra</button>
+        <button type="button" className="pk-btn pk-btn-rojo" disabled={guardando} onClick={guardar}>{guardando ? "Guardando…" : "Guardar"}</button>
       </div>
-      {msg && <p className="mt-2 text-sm">{msg}</p>}
+      {msg && !guardando && <p className="pk-meta">{msg}</p>}
       {aviso && (
-        <div role="status" aria-live="polite" onClick={() => setAviso(null)}
-          className={`fixed inset-x-4 bottom-6 z-50 mx-auto flex max-w-md cursor-pointer items-center gap-3 rounded-2xl px-5 py-4 text-base font-bold text-white shadow-2xl ${aviso.ok ? "bg-green-600" : "bg-red-700"}`}
-          style={{ animation: "dmatico-aviso 0.35s cubic-bezier(.2,1.4,.4,1)" }}>
-          <span className="grid h-9 w-9 flex-none place-items-center rounded-full bg-white/25 text-xl">{aviso.ok ? "✓" : "!"}</span>
+        <div role="status" aria-live="polite" className={`pk-aviso${aviso.ok ? "" : " pk-error"}`} onClick={() => setAviso(null)}>
+          <i aria-hidden="true">{aviso.ok ? "✓" : "!"}</i>
           <span>{aviso.texto}</span>
-          <style>{"@keyframes dmatico-aviso{from{opacity:0;transform:translateY(24px) scale(.9)}to{opacity:1;transform:none}}"}</style>
         </div>
       )}
     </section>

@@ -21,15 +21,18 @@ export default function UltimoDm() {
     return () => { vivo = false; clearInterval(t); clearInterval(reloj); };
   }, []);
   return (
-    <div className="mt-6 rounded-lg border p-3 text-sm">
-      <h2 className="font-bold">Último DM enviado por MLABS <span className="font-normal opacity-60">(Last DM sent by MLABS)</span></h2>
+    <div className="pk-seccion pk-tarjeta">
+      <div>
+        <h2 className="pk-titulo" style={{ fontSize: 21 }}>Último DM enviado</h2>
+        <p className="pk-meta" style={{ margin: "4px 0 0" }}>Last DM sent by DMático</p>
+      </div>
       {!u ? (
-        <p className="mt-1 opacity-70">Todavía no se ha enviado ninguno. (No DM sent yet.)</p>
+        <p className="pk-meta">Todavía no se ha enviado ninguno. (No DM sent yet.)</p>
       ) : (
         <>
-          <p className="mt-1"><b>{hace(ahora - u.hora)}</b> · palabra «{u.palabra}» · {TIPO[u.tipo] ?? u.tipo}</p>
-          <p className="mt-2 whitespace-pre-wrap rounded-2xl bg-gray-100 p-2">{u.texto}</p>
-          <p className="mt-1 text-xs opacity-60">Enviado con la API de Instagram: POST /{"{ig-id}"}/messages. (Sent with the Instagram API.)</p>
+          <p className="pk-meta"><b style={{ color: "var(--pk-tinta)" }}>{hace(ahora - u.hora)}</b> · palabra «{u.palabra}» · {TIPO[u.tipo] ?? u.tipo}</p>
+          <p className="pk-dm">{u.texto}</p>
+          <p className="pk-meta" style={{ fontSize: 12.5 }}>Enviado con la API de Instagram: POST /{"{ig-id}"}/messages. (Sent with the Instagram API.)</p>
         </>
       )}
     </div>
