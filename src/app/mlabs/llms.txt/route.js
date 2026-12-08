@@ -6,7 +6,7 @@ export const revalidate = 300;
 
 export async function GET() {
   const { guias } = await contenidoGuias();
-  const base = "https://elmetacho.com";
+  const base = "https://www.elmetacho.com";
   const txt = `# El Metacho
 
 > El Metacho (EL METACHO S.A.S., Bogotá, Colombia): cursos, herramientas y recursos gratis para usar la IA (Claude, ChatGPT, Gemini y más) en tu contenido y tu negocio. La automatización de DMs de Instagram es DMático (https://dmatico.com).

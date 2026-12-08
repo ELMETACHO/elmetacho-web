@@ -6,7 +6,7 @@ import { MlabsHeader, MlabsFooter, MLABS_WHATSAPP } from "../MlabsMarco";
 export const metadata = {
   title: { absolute: "Retracto y devoluciones · El Metacho" },
   description: "Cómo pedir la devolución de una compra en la tienda de El Metacho.",
-  alternates: { canonical: "https://elmetacho.com/retracto" },
+  alternates: { canonical: "https://www.elmetacho.com/retracto" },
 };
 
 export default function Retracto() {

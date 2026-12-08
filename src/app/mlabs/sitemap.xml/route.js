@@ -6,7 +6,7 @@ export const revalidate = 300;
 
 export async function GET() {
   const { guias } = await contenidoGuias();
-  const base = "https://elmetacho.com";
+  const base = "https://www.elmetacho.com";
   const urls = [
     { u: "" },
     { u: "/recursos" },

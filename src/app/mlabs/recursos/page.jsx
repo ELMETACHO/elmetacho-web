@@ -10,7 +10,7 @@ export const revalidate = 300;
 export const metadata = {
   title: { absolute: "Recursos gratis · MetachoLABS" },
   description: "Guías cortas y gratis para usar Claude, ChatGPT, Gemini y más en tu contenido y tu negocio.",
-  alternates: { canonical: "https://elmetacho.com/recursos" },
+  alternates: { canonical: "https://www.elmetacho.com/recursos" },
 };
 
 export default async function Recursos() {

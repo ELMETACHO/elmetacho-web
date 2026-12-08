@@ -16,7 +16,7 @@ const FINANZAS_HOST = host(FINANZAS_HOST_REGEX);
 
 const DMATICO_APP = (process.env.DMATICO_URL || "https://mlabs.elmetacho.com").replace(/\/+$/, "");
 const DMATICO_LISTO = DMATICO_APP.includes("dmatico.com");
-const ACADEMIA = (process.env.ACADEMIA_URL || "https://elmetacho.com").replace(/\/+$/, "");
+const ACADEMIA = (process.env.ACADEMIA_URL || "https://www.elmetacho.com").replace(/\/+$/, "");
 const PAGINAS_DMATICO = "automatizar|panel|terminos|eliminar-datos";
 const TECNICO = "_next|api|images|videos|marca|icon\\.svg|favicon\\.ico|apple-icon";
 
