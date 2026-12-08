@@ -1,6 +1,7 @@
 // deps.js — dependencias reales de las rutas de MLABS multimarca (spec 2026-10-26 §3). El entorno se lee al llamar, no al importar.
 import * as instagram from "./instagram.js";
 import * as mercadopago from "./mercadopago.js";
+import { borrarArchivos } from "./archivos.js";
 
 import { DMATICO_APP } from "../sitios.js";
 
@@ -23,3 +24,6 @@ export const mp = (env = process.env) => {
     cancelarSuscripcion: (x) => mercadopago.cancelarSuscripcion({ ...x, token: token() }),
   };
 };
+
+// Imágenes y videos de la marca en Blob (DMático entrega 2): se borran al desconectar.
+export const archivos = () => ({ borrar: borrarArchivos });

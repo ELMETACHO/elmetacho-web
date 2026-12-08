@@ -26,6 +26,8 @@ export function crearGraph({ token, fetch: f = fetch }) {
     responderComentario: (id, texto) => llamar("POST", `/${id}/replies?message=${encodeURIComponent(texto)}`),
     privado: (cuenta, comentarioId, message) => llamar("POST", `/${cuenta}/messages`, { recipient: { comment_id: comentarioId }, message }),
     mensaje: (cuenta, usuario, message) => llamar("POST", `/${cuenta}/messages`, { recipient: { id: usuario }, message }),
+    // «escribiendo…» (sender_action typing_on). Meta lo documenta para Instagram Login; si lo rechaza, quien llama lo ignora.
+    escribiendo: (cuenta, usuario) => llamar("POST", `/${cuenta}/messages`, { recipient: { id: usuario }, sender_action: "typing_on" }),
     sigue: async (usuario) => (await llamar("GET", `/${usuario}?fields=is_user_follow_business`)).is_user_follow_business === true,
   };
 }

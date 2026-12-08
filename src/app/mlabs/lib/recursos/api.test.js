@@ -114,3 +114,9 @@ test("acepta links de elmetacho.com y, por la transición, los viejos de mlabs.e
   assert.equal((await guardarPalabra({ palabra: "VIEJO", link: "https://mlabs.elmetacho.com/ahorra" }, { almacen: m.almacen, nuevoId })).status, 200);
   assert.equal((await guardarPalabra({ palabra: "OTRO", link: "https://otro.com/x" }, { almacen: m.almacen, nuevoId })).status, 400);
 });
+
+test("reglaConRecurso conserva las variaciones de la regla previa si no se cambia la respuesta", () => {
+  const previa = [{ id: "p1", palabra: guia().palabra, respuesta_publica: "Listo 📩", variaciones: ["Revisa tu DM ✨"], mensaje_dm: "Hola", link: "https://x.co", pedir_seguir: false, activa: true }];
+  assert.deepEqual(reglaConRecurso(previa, guia(), {}, () => "n")[0].variaciones, ["Revisa tu DM ✨"]);
+  assert.equal("variaciones" in reglaConRecurso(previa, guia(), { respuesta_publica: "Nueva" }, () => "n")[0], false);
+});

@@ -28,7 +28,7 @@ test("comentarios solo de la cuenta de palabras; id como value.id o value.commen
     { id: "111", changes: [{ field: "comments", value: { id: "c4", from: { id: "4" }, text: "curso" } }] },
   ] };
   assert.deepEqual(repartir(ev, C).acciones, [
-    { tipo: "comentario", cuenta: "222", id: "c1", usuario: "7", texto: "Curso!!", respuestaA: null },
+    { tipo: "comentario", cuenta: "222", id: "c1", usuario: "7", texto: "Curso!!", respuestaA: null, media: "m" },
     { tipo: "comentario", cuenta: "222", id: "c2", usuario: "6", texto: "curso", respuestaA: null },
   ]);
 });
@@ -58,4 +58,9 @@ test("cuentasDe: ids distintos del aviso", () => {
 test("un comentario que responde a otro lleva respuestaA con el id del padre", () => {
   const ev = { entry: [{ id: "222", changes: [{ field: "comments", value: { id: "c5", parent_id: "c1", from: { id: "7" }, text: "curso" } }] }] };
   assert.deepEqual(repartir(ev, C).acciones, [{ tipo: "comentario", cuenta: "222", id: "c5", usuario: "7", texto: "curso", respuestaA: "c1" }]);
+});
+
+test("el comentario lleva el id de su publicación", () => {
+  const { acciones } = repartir({ entry: [{ id: "222", changes: [{ field: "comments", value: { id: "c1", from: { id: "7" }, text: "hola", media: { id: "m9" } } }] }] }, { cabina: "1", responden: new Set(["222"]) });
+  assert.equal(acciones[0].media, "m9");
 });
