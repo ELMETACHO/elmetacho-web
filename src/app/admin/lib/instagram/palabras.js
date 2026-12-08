@@ -1,7 +1,7 @@
 // palabras.js — disparadores por palabra clave (spec 2026-10-25 §4.3). Coincide la palabra o frase completa,
 // sin mayúsculas ni tildes ni signos; la primera activa de la lista gana.
 import { clave } from "./claves.js";
-import { hayEntrega, validarEntrega } from "./entrega.js";
+import { hayEntrega, validarEntrega, validarSeguir } from "./entrega.js";
 
 const MAX = 50;
 const normal = (s) => String(s ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
@@ -58,6 +58,11 @@ export function validarDisparadores(lista, nuevoId, { prefijo = null } = {}) {
     else if (vistas.has(tokens(d.palabra))) errores.push(`${n}: palabra repetida («${d.palabra}»).`);
     vistas.add(tokens(d.palabra));
     if (!d.respuesta_publica || !d.mensaje_dm) errores.push(`${n}: faltan la respuesta pública o el mensaje del DM.`);
+    if (d.pedir_seguir && x?.seguir) {
+      const v = validarSeguir(x.seguir);
+      v.errores.forEach((e) => errores.push(`${n}: ${e}`));
+      if (v.seguir) d.seguir = v.seguir;
+    }
     if (x?.entrega) {
       const v = validarEntrega(x.entrega, prefijo);
       v.errores.forEach((e) => errores.push(`${n}: ${e}`));

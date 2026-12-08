@@ -3,6 +3,9 @@
 // caracteres (13 como máximo; usamos 10) que desaparecen al tocar una; texto de 1000 bytes; imagen png/jpeg de 8 MB;
 // video mp4/mov/webm de 25 MB, enviados por URL.
 export const BOTON_ENTREGA = "Sí, envíamelo";
+// «Pedir que me siga»: textos por defecto (la marca puede cambiarlos). El botón es una respuesta rápida (≤ 20).
+export const SEGUIR_DEF = { mensaje: "Para recibirlo, sígueme y toca 👇", boton: "Ya te sigo", recordatorio: "Aún no me sigues 🙂 Sígueme y vuelve a tocar el botón" };
+export const SEGUIR_RESPALDO = "Cuando me sigas, respóndeme cualquier mensaje 👇";
 export const PAYLOAD_ENTREGA = "ENTREGA";
 export const MAX_OPCIONES = 10;
 export const MAX_TITULO = 20;
@@ -103,3 +106,16 @@ export async function mensajesOpcion(d, n, enlace) {
   ms.push(menuOpciones(d));
   return ms;
 }
+
+// Textos propios de «Pedir que me siga»: solo se guardan los que la marca escribió (el resto usa SEGUIR_DEF).
+export function validarSeguir(x) {
+  const errores = [], seguir = {};
+  const m = texto(x?.mensaje, 900), b = texto(x?.boton, MAX_TITULO), r = texto(x?.recordatorio, 900);
+  if (m) seguir.mensaje = m;
+  if (b) seguir.boton = b;
+  if (r) seguir.recordatorio = r;
+  if (bytes(`${m}
+${SEGUIR_RESPALDO}`) > 1000 || bytes(r) > 1000) errores.push("el mensaje para seguir pasa de 1000 bytes (límite de Instagram).");
+  return { seguir: Object.keys(seguir).length ? seguir : null, errores };
+}
+export const textosSeguir = (d) => ({ ...SEGUIR_DEF, ...(d?.seguir ?? {}) });

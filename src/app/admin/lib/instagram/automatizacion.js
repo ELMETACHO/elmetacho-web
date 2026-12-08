@@ -5,7 +5,7 @@ import { clave } from "./claves.js";
 import { pausaVigente } from "./estado.js";
 import { tokenInvalido } from "./graph.js";
 import { buscarDisparador, esRespuestaPropia, respuestasPublicas } from "./palabras.js";
-import { PAYLOAD_ENTREGA, hayEntrega, leerOpcion, mensajesEntrega, mensajesOpcion } from "./entrega.js";
+import { PAYLOAD_ENTREGA, SEGUIR_RESPALDO, hayEntrega, leerOpcion, mensajesEntrega, mensajesOpcion, textosSeguir } from "./entrega.js";
 
 export const BOTON = "Ya te sigo";
 export const PAYLOAD = "YA_TE_SIGO";
@@ -49,8 +49,10 @@ export async function atenderComentario({ r, graph, disparadores, fallo, token, 
   try {
     if (d.pedir_seguir || hayEntrega(d)) {
       await r.set(clave(a.cuenta, "esperando", a.usuario), d.id, { expiration: { type: "EX", value: DIA_S } });   // antes de enviar: el toque puede llegar enseguida
+      const t = textosSeguir(d);
       const [m, solo] = d.pedir_seguir
-        ? [conBoton("Para recibirlo, sígueme y toca 👇"), { text: "Para recibirlo, sígueme y respóndeme cualquier mensaje 👇" }]
+        ? [conBoton(t.mensaje, t.boton), { text: d.seguir?.mensaje ? `${t.mensaje}
+${SEGUIR_RESPALDO}` : "Para recibirlo, sígueme y respóndeme cualquier mensaje 👇" }]
         : [conBoton(d.mensaje_dm, d.entrega.boton, PAYLOAD_ENTREGA), { text: `${d.mensaje_dm}
 Respóndeme cualquier mensaje y te lo envío 👇` }];
       await anotarDm(r, a.cuenta, ahora, d, "comentario", await privadoConRespaldo(graph, a.cuenta, a.id, m, solo));
@@ -117,7 +119,8 @@ export async function atenderMensaje({ r, graph, disparadores, fallo, token, aho
       await r.del(k);
       return "enviado";
     }
-    const m = conBoton("Aún no me sigues 🙂 Sígueme y vuelve a tocar el botón");
+    const t = textosSeguir(d);
+    const m = conBoton(t.recordatorio, t.boton);
     await graph.mensaje(a.cuenta, a.usuario, m);
     await anotarDm(r, a.cuenta, ahora, d, "mensaje", m);
     return "no sigue";

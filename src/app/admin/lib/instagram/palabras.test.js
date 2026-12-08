@@ -80,3 +80,15 @@ test("entrega: se valida con la carpeta de la cuenta; con entrega el link es opc
   const vacia = validarDisparadores([{ ...base, link: "https://a.co", entrega: { boton: "x", opciones: [] } }], () => "x");
   assert.equal("entrega" in vacia.disparadores[0], false);   // entrega sin archivo ni opciones no se guarda
 });
+
+test("seguir: textos propios opcionales (solo con «pedir que me siga»), recortados a los límites de Meta", () => {
+  const base = { palabra: "guia", respuesta_publica: "Listo", mensaje_dm: "Hola", link: "https://a.co", pedir_seguir: true };
+  const v = validarDisparadores([{ ...base, seguir: { mensaje: "  Sígueme y te la mando ", boton: "Ya te sigo, mándamela porfa", recordatorio: "" } }], () => "x");
+  assert.deepEqual(v.errores, []);
+  assert.deepEqual(v.disparadores[0].seguir, { mensaje: "Sígueme y te la mando", boton: "Ya te sigo, mándamel" });
+  const sin = validarDisparadores([{ ...base, pedir_seguir: false, seguir: { mensaje: "x" } }], () => "x");
+  assert.equal("seguir" in sin.disparadores[0], false);
+  const vacio = validarDisparadores([{ ...base, seguir: { mensaje: " ", boton: "", recordatorio: "" } }], () => "x");
+  assert.equal("seguir" in vacio.disparadores[0], false);
+  assert.match(validarDisparadores([{ ...base, seguir: { mensaje: "ñ".repeat(600) } }], () => "x").errores.join(" "), /1000/);
+});

@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import "./palabras.css";
-import Entrega from "./Entrega.jsx";
+import Entrega, { Seguir } from "./Entrega.jsx";
 
 const vacio = () => ({ palabra: "", respuesta_publica: "¡Enviado! Revisa tu DM 📩", mensaje_dm: "", link: "", pedir_seguir: false, activa: true });
 
@@ -111,6 +111,7 @@ export default function Palabras({ subida = null, Titulo = "h1", api = "/admin/a
               <label className="pk-check"><input type="checkbox" checked={d.activa} onChange={(e) => cambiar(k, "activa", e.target.checked)} /> Activa</label>
               <button type="button" className="pk-quitar" onClick={() => { setMsg(""); setLista(lista.filter((_, i) => i !== k)); }}>Quitar palabra</button>
             </div>
+            {d.pedir_seguir && <Seguir d={d} cambiar={(campo, v) => cambiar(k, campo, v)} />}
           </div>
         );
       })}

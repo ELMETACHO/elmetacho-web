@@ -3,7 +3,7 @@
 // menú de opciones. Los límites salen de entrega.js (los de Meta). Sin `subida` (p. ej. en /admin) no se suben archivos.
 import { useState } from "react";
 import { upload } from "@vercel/blob/client";
-import { BOTON_ENTREGA, MAX_BYTES, MAX_OPCIONES, MAX_TITULO, tipoArchivo } from "../lib/instagram/entrega.js";
+import { BOTON_ENTREGA, MAX_BYTES, MAX_OPCIONES, MAX_TITULO, SEGUIR_DEF, tipoArchivo } from "../lib/instagram/entrega.js";
 
 const bytes = (s) => new TextEncoder().encode(s ?? "").length;
 const MB = (n) => `${Math.round(n / 1048576)} MB`;
@@ -104,6 +104,33 @@ export default function Entrega({ d, cambiar, carpeta, subida }) {
         ))}
         {ops.length < MAX_OPCIONES && <button type="button" className="pk-mas" onClick={() => poner({ ...e, opciones: [...ops, { titulo: "", mensaje: "" }] })}>+ Opción del menú</button>}
       </div>
+    </div>
+  );
+}
+
+// «Pedir que me siga»: explica el paso a paso y deja cambiar los tres textos (vacío = texto por defecto).
+export function Seguir({ d, cambiar }) {
+  const sg = d.seguir ?? {};
+  const poner = (campo, v) => { const x = { ...sg, [campo]: v }; if (!v) delete x[campo]; cambiar("seguir", Object.keys(x).length ? x : undefined); };
+  const boton = sg.boton || SEGUIR_DEF.boton;
+  return (
+    <div className="pk-entrega pk-seguir">
+      <b>Así funciona «Pedir que me siga»</b>
+      <ol className="pk-pasos-flujo">
+        <li>Le llega tu mensaje para seguir con el botón <b>«{boton}»</b>.</li>
+        <li>Al tocarlo, revisamos en Instagram si ya sigue tu cuenta.</li>
+        <li>Si te sigue, recibe {d.entrega ? "el contenido (botón, imagen o menú)" : "tu Mensaje del DM con el link"}. Si todavía no, le llega el recordatorio y puede volver a tocar el botón durante 24 horas.</li>
+      </ol>
+      <Campo etiqueta="Mensaje para seguir" contador={<Contador n={bytes(sg.mensaje ?? "")} max={900} titulo="Límite de Instagram: 1000 bytes (dejamos espacio para la instrucción de respaldo)." />}>
+        <textarea className="pk-input" rows={2} placeholder={SEGUIR_DEF.mensaje} value={sg.mensaje ?? ""} onChange={(ev) => poner("mensaje", ev.target.value)} />
+      </Campo>
+      <Campo etiqueta="Texto del botón" contador={<Contador n={(sg.boton ?? "").length} max={MAX_TITULO} titulo="Instagram corta los botones de más de 20 caracteres." />}>
+        <input maxLength={MAX_TITULO} className="pk-input" placeholder={SEGUIR_DEF.boton} value={sg.boton ?? ""} onChange={(ev) => poner("boton", ev.target.value)} />
+      </Campo>
+      <Campo etiqueta="Recordatorio si aún no te sigue" contador={<Contador n={bytes(sg.recordatorio ?? "")} max={1000} titulo="Límite de Instagram: 1000 bytes." />}>
+        <textarea className="pk-input" rows={2} placeholder={SEGUIR_DEF.recordatorio} value={sg.recordatorio ?? ""} onChange={(ev) => poner("recordatorio", ev.target.value)} />
+      </Campo>
+      <p className="pk-ayuda">Si dejas un campo vacío, usamos el texto gris de ejemplo.</p>
     </div>
   );
 }

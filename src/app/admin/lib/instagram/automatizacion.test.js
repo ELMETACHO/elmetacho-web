@@ -194,3 +194,23 @@ test("entrega: si Meta rechaza el botón del primer DM, va en texto pidiendo res
   assert.equal(priv.length, 1);
   assert.match(priv[0][2].text, /^¿Te envío los mapas\? 👇\nRespóndeme cualquier mensaje y te lo envío/);
 });
+
+test("seguir con textos propios: primer DM, botón y recordatorio personalizados", async () => {
+  const { deps, llamadas } = montar({ sigue: false });
+  deps.disparadores = [{ ...conSeguir, seguir: { mensaje: "Sígueme y te mando la guía 🙌", boton: "¡Listo, te sigo!", recordatorio: "Todavía no veo tu follow 👀" } }];
+  assert.equal(await atenderComentario(deps, com("la guía")), "enviado");
+  const priv = llamadas.find((l) => l[0] === "privado")[2];
+  assert.equal(priv.text, "Sígueme y te mando la guía 🙌");
+  assert.equal(priv.quick_replies[0].title, "¡Listo, te sigo!");
+  assert.equal(await atenderMensaje(deps, { tipo: "mensaje", cuenta: "222", usuario: "u1", payload: "YA_TE_SIGO" }), "no sigue");
+  const rec = llamadas.at(-1)[2];
+  assert.equal(rec.text, "Todavía no veo tu follow 👀");
+  assert.equal(rec.quick_replies[0].title, "¡Listo, te sigo!");
+});
+
+test("seguir con texto propio: si Meta rechaza el botón, el texto propio va con la instrucción de responder", async () => {
+  const { deps, llamadas } = montar({ falla: "boton" });
+  deps.disparadores = [{ ...conSeguir, seguir: { mensaje: "Sígueme y te mando la guía 🙌" } }];
+  await atenderComentario(deps, com("la guía"));
+  assert.equal(llamadas.find((l) => l[0] === "privado")[2].text, "Sígueme y te mando la guía 🙌\nCuando me sigas, respóndeme cualquier mensaje 👇");
+});
