@@ -73,7 +73,7 @@ export function validarDisparadores(lista, nuevoId, { prefijo = null } = {}) {
       pedir_seguir: Boolean(x?.pedir_seguir),
       activa: x?.activa !== false,
     };
-    // Pausa entre mensajes del DM (segundos, con «escribiendo…»), como el retraso de ManyChat. 0 = sin pausa.
+    // Pausa entre mensajes del DM (segundos, con «escribiendo…»). 0 = sin pausa.
     const pausa = Math.min(MAX_PAUSA, Math.round(Number(x?.pausa)));
     if (pausa > 0) d.pausa = pausa;
     const variaciones = limpiarVariaciones(x?.variaciones, d.respuesta_publica);

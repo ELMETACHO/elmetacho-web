@@ -20,7 +20,7 @@ function Contador({ n, max, titulo }) {
 const ERROR_CARGA = "No se pudo cargar (¿venció la sesión o falló el servidor?)";
 const ERROR_GUARDAR = "No se pudo guardar (¿venció la sesión o falló el servidor?)";
 
-// Sección numerada de la automatización (como los pasos de ManyChat); con interruptor si es opcional.
+// Sección numerada de la automatización; con interruptor si es opcional.
 function Paso({ n, titulo, interruptor, children }) {
   return (
     <div className="pk-paso">

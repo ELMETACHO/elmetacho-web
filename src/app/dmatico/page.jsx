@@ -1,4 +1,4 @@
-// Portada de DMático (estructura simple tipo ManyChat, pedido de Oscar 8-dic): héroe con foto y un solo botón,
+// Portada de DMático (estructura simple, pedido de Oscar 8-dic): héroe con foto y un solo botón,
 // línea de confianza, bloques de un color con un teléfono que muestra una demo por pasos, y botón fijo en celular.
 // Promete solo lo que DMático hace hoy (Instagram: comentarios → respuesta pública → DM).
 import Link from "next/link";

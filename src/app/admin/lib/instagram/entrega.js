@@ -48,7 +48,7 @@ function validarLink(v, donde, errores) {
 export function validarEntrega(x, prefijo) {
   const errores = [];
   const entrega = { boton: texto(x?.boton, MAX_TITULO) || BOTON_ENTREGA };
-  // Mensaje de apertura (como el «Opening DM» de ManyChat): el primer DM, con el botón. Sin él se usa el mensaje del DM.
+  // Mensaje de apertura: el primer DM, con el botón. Sin él se usa el mensaje del DM.
   const apertura = texto(x?.apertura, 900);
   if (apertura) entrega.apertura = apertura;
   const archivo = validarArchivo(x?.archivo, prefijo, "Contenido", errores);
